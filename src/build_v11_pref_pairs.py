@@ -102,7 +102,7 @@ def score_poem_rule(
     guping = len(inner.guping_lines) if inner is not None else 0
     san_ping = len(inner.san_ping_lines) if inner is not None else 0
 
-    coh = ranker.score(text, fmt=fmt, title=title)
+    coh = ranker.score_full(text, fmt=fmt, title=title)
     coh_component = max(0.0, min(1.0, coh.qcjh_score - (0.45 if coh.semantic_parallel else 0.0) - (0.40 if coh.has_conflict else 0.0) - (0.25 if coh.abrupt_referent else 0.0)))
     diction_component = max(0.0, min(1.0, 1.0 - min(coh.ood_bigram_rate * 4.0, 1.0)))
 
@@ -206,8 +206,8 @@ def main() -> None:
     ps = PingshuiTable.load(args.pingshui)
     masks = VocabMasks.build(tok, ps, device=device)
     ranker = MultiDimRanker(
-        synonym_path=args.synonym_fields if os.path.isfile(args.synonym_fields) else None,
-        ngram_path=args.diction_ngram if os.path.isfile(args.diction_ngram) else None,
+        synonym_path=args.synonym_fields if os.path.isfile(args.synonym_fields) else "",
+        ngram_path=args.diction_ngram if os.path.isfile(args.diction_ngram) else "",
     )
 
     titles = load_titles(args.poems_jsonl, args.n_prompts, args.seed)

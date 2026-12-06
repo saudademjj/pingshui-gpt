@@ -218,8 +218,8 @@ def main() -> None:
 
     ps = PingshuiTable.load(args.pingshui)
     ranker = MultiDimRanker(
-        synonym_path=args.synonym_fields if os.path.isfile(args.synonym_fields) else None,
-        ngram_path=args.diction_ngram if os.path.isfile(args.diction_ngram) else None,
+        synonym_path=args.synonym_fields if os.path.isfile(args.synonym_fields) else "",
+        ngram_path=args.diction_ngram if os.path.isfile(args.diction_ngram) else "",
     )
     titles = load_titles(args.poems_jsonl, max(args.steps, len(DEFAULT_TITLES)), args.seed)
     formats = list(FORMAT_SPEC.keys())
