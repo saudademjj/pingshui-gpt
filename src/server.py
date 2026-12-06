@@ -36,6 +36,7 @@ if _HERE not in sys.path:
     sys.path.insert(0, _HERE)
 
 from config import ModelConfig, TrainConfig, device_info
+from checkpoint import load_checkpoint
 from tokenizer import (
     BOS_TOKEN, EOS_TOKEN, FMT_TOKEN_MAP, TONE_TOKEN_MAP, TITLE_SEP_TOKEN, CharTokenizer,
 )
@@ -95,7 +96,7 @@ def load_model_once(ckpt_path: str, tok_path: str):
             "cuda" if torch.cuda.is_available() else "cpu"
         )
         tokenizer = CharTokenizer.load(tok_path)
-        ckpt = torch.load(ckpt_path, map_location=device, weights_only=False)
+        ckpt = load_checkpoint(ckpt_path, device=device)
         mcfg = ModelConfig(**ckpt["model_config"])
         model = MiniGPT(mcfg).to(device)
         model.load_state_dict(ckpt["model_state"])
@@ -236,8 +237,10 @@ app.add_middleware(
 
 def _default_ckpt_and_tok() -> tuple[str, str]:
     candidates = [
+        ("checkpoints/v10_sm_hq.safetensors", "checkpoints/tokenizer_v10.json"),
         ("checkpoints/v10_sm_hq.pt", "checkpoints/tokenizer_v10.json"),
         ("checkpoints/v10/v10_sm_hq.pt", "checkpoints/tokenizer_v10.json"),
+        ("checkpoints/mini_gpt_v9.safetensors", "checkpoints/tokenizer_v9.json"),
         ("checkpoints/mini_gpt_v9.pt", "checkpoints/tokenizer_v9.json"),
     ]
     for c, t in candidates:

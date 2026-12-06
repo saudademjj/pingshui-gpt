@@ -3,7 +3,7 @@ FROM python:3.11-slim
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PYTHONPATH=/app/src \
-    MODEL_CKPT=/app/checkpoints/v10_sm_hq.pt \
+    MODEL_CKPT=/app/checkpoints/v10_sm_hq.safetensors \
     TOKENIZER_PATH=/app/checkpoints/tokenizer_v10.json \
     PINGSHUI_PATH=/app/data/v9/pingshui_table.json \
     POEM_DB_PATH=/tmp/poems.db \

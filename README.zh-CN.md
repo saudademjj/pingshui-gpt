@@ -80,7 +80,7 @@ cd pingshui-gpt
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 
-# 下载默认权重 v10_sm_hq.pt（约 115 MB，自动校验 SHA256）
+# 下载默认权重 v10_sm_hq.safetensors（约 115 MB，自动校验 SHA256）
 python scripts/download_weights.py
 # 或从 Hugging Face Hub 下载：
 # python scripts/download_weights.py --source hf
@@ -106,9 +106,9 @@ docker run --rm -p 7860:7860 pingshui-gpt
 
 | 文件 | 参数量 | 配套词表 | 说明 |
 | :--- | ---: | :--- | :--- |
-| `v10_sm_hq.pt` | 29.39M | `checkpoints/tokenizer_v10.json` | 默认冠军权重（全量预训练 + HQ 课程微调） |
-| `v10_sm_dpo.pt` | 29.39M | `checkpoints/tokenizer_v10.json` | DPO 偏好对齐对照权重 |
-| `mini_gpt_v9.pt` | 5.65M | `checkpoints/tokenizer_v9.json` | 轻量 v9 基线权重 |
+| `v10_sm_hq.safetensors` | 29.39M | `checkpoints/tokenizer_v10.json` | 默认冠军权重（SafeTensors，全量预训练 + HQ 课程微调） |
+| `v10_sm_dpo.safetensors` | 29.39M | `checkpoints/tokenizer_v10.json` | DPO 偏好对齐对照权重（SafeTensors） |
+| `mini_gpt_v9.safetensors` | 5.65M | `checkpoints/tokenizer_v9.json` | 轻量 v9 基线权重（SafeTensors，23 MB） |
 
 执行 `python scripts/download_weights.py --all` 可下载全部三个权重。下载较慢时，Hugging Face 源可设环境变量 `HF_ENDPOINT=https://hf-mirror.com`，GitHub 源可传 `--mirror <前缀>`。
 
@@ -141,4 +141,4 @@ python scripts/render_rough_charts.py
 
 ## 协议与数据来源
 
-代码与模型权重采用 [MIT 协议](LICENSE)。训练语料来自开源项目 [chinese-poetry/chinese-poetry](https://github.com/chinese-poetry/chinese-poetry)（MIT，公有领域古籍文本）；平水韵表整理自公有领域韵书（见 [data/v9/raw/SOURCE.md](data/v9/raw/SOURCE.md) 与 [data/v10/SOURCE.md](data/v10/SOURCE.md)）。
+代码与模型权重采用 [MIT 协议](LICENSE)，第三方数据许可声明见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。训练语料来自开源项目 [chinese-poetry/chinese-poetry](https://github.com/chinese-poetry/chinese-poetry)（MIT，公有领域古籍文本）；平水韵表整理自公有领域韵书（见 [data/v9/raw/SOURCE.md](data/v9/raw/SOURCE.md) 与 [data/v10/SOURCE.md](data/v10/SOURCE.md)）。

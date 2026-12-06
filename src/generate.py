@@ -19,6 +19,7 @@ if _HERE not in sys.path:
     sys.path.insert(0, _HERE)
 
 from config import ModelConfig, TrainConfig, device_info
+from checkpoint import load_checkpoint
 from tokenizer import CharTokenizer
 from model import MiniGPT
 from format_poem import pretty, validate_format, trim_to_format, FORMAT_SPEC
@@ -29,7 +30,7 @@ from tokenizer import BOS_TOKEN, EOS_TOKEN, FMT_TOKEN_MAP as _FMT_TOKEN, RHYME_T
 
 
 def load_model(ckpt_path: str, device: str):
-    ckpt = torch.load(ckpt_path, map_location=device, weights_only=False)
+    ckpt = load_checkpoint(ckpt_path, device=device)
     mcfg_dict = ckpt["model_config"]
     mcfg = ModelConfig(**mcfg_dict)
     model = MiniGPT(mcfg).to(device)
@@ -80,8 +81,10 @@ def _resolve_default_paths(ckpt_arg: str | None, tok_arg: str | None, fallback_c
         ckpt_path = ckpt_arg
     else:
         for cand in (
+            "checkpoints/v10_sm_hq.safetensors",
             "checkpoints/v10_sm_hq.pt",
             "checkpoints/v10/v10_sm_hq.pt",
+            "checkpoints/mini_gpt_v9.safetensors",
             "checkpoints/mini_gpt_v9.pt",
             fallback_ckpt,
         ):
@@ -89,7 +92,7 @@ def _resolve_default_paths(ckpt_arg: str | None, tok_arg: str | None, fallback_c
                 ckpt_path = cand
                 break
         else:
-            ckpt_path = "checkpoints/v10_sm_hq.pt"
+            ckpt_path = "checkpoints/v10_sm_hq.safetensors"
 
     if tok_arg:
         tok_path = tok_arg

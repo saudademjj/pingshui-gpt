@@ -24,19 +24,19 @@ HF_REPO = "lixdj/pingshui-gpt"
 
 MODELS: dict[str, dict[str, str]] = {
     "v10_sm_hq": {
-        "filename": "v10_sm_hq.pt",
-        "sha256": "76db8d75bb5be9eb361a87aac2fd7ad608e01be69bf9b1f02a26c448948a4ae8",
-        "desc": "v10 champion (29.4M, SwiGLU+QK-Norm, HQ-finetuned, recommended)",
+        "filename": "v10_sm_hq.safetensors",
+        "sha256": "67af82d5ba3e3b58ef3e875327d0832c080fabc97e6993f03d26a6956657d9ec",
+        "desc": "v10 champion SafeTensors (29.4M, SwiGLU+QK-Norm, HQ-finetuned, recommended)",
     },
     "v10_sm_dpo": {
-        "filename": "v10_sm_dpo.pt",
-        "sha256": "cf759ba48028925be027f0af8ac38a37e3aa220b11a5d4f321fddb9f41df8d42",
-        "desc": "v10 DPO-aligned variant (29.4M)",
+        "filename": "v10_sm_dpo.safetensors",
+        "sha256": "3b2dab6aac07b63351c2b9e0fe72b69fcced2168a3a1b8a4f52a6b1b850480a4",
+        "desc": "v10 DPO-aligned SafeTensors variant (29.4M)",
     },
     "v9": {
-        "filename": "mini_gpt_v9.pt",
-        "sha256": "e924cce73dc6ea5a1edd17992cc49061fea5151e1e3ca2647b9ab18e4515c86c",
-        "desc": "v9 lightweight baseline (5.65M, near-style Tang/Song poetry)",
+        "filename": "mini_gpt_v9.safetensors",
+        "sha256": "31deb08fb749fa56ceac216b348ce33139c2e54b3768a53fe15a34a5821e1ad9",
+        "desc": "v9 lightweight SafeTensors baseline (5.65M, 23 MB)",
     },
 }
 

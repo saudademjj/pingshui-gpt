@@ -80,7 +80,7 @@ cd pingshui-gpt
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 
-# Download the default v10_sm_hq.pt checkpoint (~115 MB, SHA256 verified)
+# Download the default v10_sm_hq.safetensors checkpoint (~115 MB, SHA256 verified)
 python scripts/download_weights.py
 # Or download from Hugging Face Hub:
 # python scripts/download_weights.py --source hf
@@ -106,9 +106,9 @@ All checkpoints are hosted on [GitHub Releases (`v10.0`)](https://github.com/sau
 
 | File | Params | Tokenizer | Description |
 | :--- | ---: | :--- | :--- |
-| `v10_sm_hq.pt` | 29.39M | `checkpoints/tokenizer_v10.json` | Default champion checkpoint (pre-trained + HQ fine-tuned) |
-| `v10_sm_dpo.pt` | 29.39M | `checkpoints/tokenizer_v10.json` | DPO preference-aligned variant |
-| `mini_gpt_v9.pt` | 5.65M | `checkpoints/tokenizer_v9.json` | Lightweight v9 baseline |
+| `v10_sm_hq.safetensors` | 29.39M | `checkpoints/tokenizer_v10.json` | Default champion checkpoint (SafeTensors, pre-trained + HQ fine-tuned) |
+| `v10_sm_dpo.safetensors` | 29.39M | `checkpoints/tokenizer_v10.json` | DPO preference-aligned variant (SafeTensors) |
+| `mini_gpt_v9.safetensors` | 5.65M | `checkpoints/tokenizer_v9.json` | Lightweight v9 baseline (SafeTensors, 23 MB) |
 
 Run `python scripts/download_weights.py --all` to fetch all three files. Set `HF_ENDPOINT=https://hf-mirror.com` with `--source hf` or pass `--mirror <prefix>` with `--source github` if direct downloads are slow.
 
@@ -141,4 +141,4 @@ python scripts/render_rough_charts.py
 
 ## License and Data
 
-Code and weights use the [MIT License](LICENSE). Training texts come from [chinese-poetry/chinese-poetry](https://github.com/chinese-poetry/chinese-poetry) (MIT, public-domain classical texts). The rhyme table comes from public-domain Pingshui rhyme records (see [data/v9/raw/SOURCE.md](data/v9/raw/SOURCE.md) and [data/v10/SOURCE.md](data/v10/SOURCE.md)).
+Code and weights use the [MIT License](LICENSE). Third-party dataset notices are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Training texts come from [chinese-poetry/chinese-poetry](https://github.com/chinese-poetry/chinese-poetry) (MIT, public-domain classical texts). The rhyme table comes from public-domain Pingshui rhyme records (see [data/v9/raw/SOURCE.md](data/v9/raw/SOURCE.md) and [data/v10/SOURCE.md](data/v10/SOURCE.md)).

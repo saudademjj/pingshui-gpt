@@ -18,6 +18,7 @@ Thumbs.db
 # Model checkpoints (hosted on GitHub Releases / Hugging Face Hub)
 checkpoints/*.pt
 checkpoints/*.pth
+checkpoints/*.safetensors
 checkpoints/v7/
 checkpoints/v8/
 checkpoints/v9/
