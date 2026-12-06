@@ -114,8 +114,8 @@ class TestV11TorchModules(unittest.TestCase):
         lp_ci = _seq_logp(model, tok, "雨歇云收暝绿深，风回麦弄新红暗。", "ci", "春游", "cpu", cipai="浣溪沙")
         self.assertTrue(torch.isfinite(lp_jinti))
         self.assertTrue(torch.isfinite(lp_ci))
-        self.assertLess(float(lp_jinti), 0.0)
-        self.assertLess(float(lp_ci), 0.0)
+        self.assertLess(float(lp_jinti.detach()), 0.0)
+        self.assertLess(float(lp_ci.detach()), 0.0)
 
     def test_diversity_penalty_and_multistep_batched_grpo(self):
         pen = apply_diversity_penalty(["a", "b", "a"], [0.8, 0.8, 0.8], penalty=0.15)
