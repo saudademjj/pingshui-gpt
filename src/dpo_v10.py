@@ -32,6 +32,7 @@ BASE = os.path.dirname(_HERE)
 if _HERE not in sys.path:
     sys.path.insert(0, _HERE)
 
+from checkpoint import load_checkpoint, save_safetensors
 from coherence_ranker import MultiDimRanker
 from config import ModelConfig
 from constrained_decode import VocabMasks, constrained_generate, ConstraintStats
@@ -39,7 +40,10 @@ from data_v10 import load_jsonl
 from model import MiniGPT
 from pingshui import PingshuiTable
 import prosody_pingshui as psd
-from tokenizer import CharTokenizer, BOS_TOKEN, EOS_TOKEN, TITLE_SEP_TOKEN
+from tokenizer import (
+    CharTokenizer, BOS_TOKEN, EOS_TOKEN, TITLE_SEP_TOKEN,
+    CIPAI_SEP_TOKEN, FMT_ALL_TOKEN_MAP,
+)
 
 
 # ---------- 多维总分（与重排序口径一致，含严口径合律） ----------
@@ -80,7 +84,7 @@ def build_pairs(args):
     pingshui = PingshuiTable.load(os.path.join(BASE, args.pingshui))
     ranker = MultiDimRanker()
     masks = VocabMasks.build(tok, pingshui, device=device)
-    ck = torch.load(os.path.join(BASE, args.ckpt), map_location=device, weights_only=False)
+    ck = load_checkpoint(os.path.join(BASE, args.ckpt), device=device)
     mcfg = ModelConfig(**ck["model_config"]); mcfg.vocab_size = tok.vocab_size
     model = MiniGPT(mcfg).to(device); model.load_state_dict(ck["model_state"]); model.eval()
 
@@ -106,18 +110,26 @@ def build_pairs(args):
 
 # ---------- DPO 损失 ----------
 
-def _seq_logp(model, tok, text, fmt, title, device):
-    """计算 log p(正文 | 前缀) 的序列对数似然（teacher forcing）。"""
+def _seq_logp(model, tok, text, fmt, title, device, tone=None, cipai=""):
+    """计算 log p(正文 | 前缀) 的序列对数似然（teacher forcing，兼容近体 [TONE] 与宋词 [CIPAI]）。"""
     ids = [tok.bos_id]
-    fid = tok.fmt_id(fmt)
-    if fid is not None:
-        ids.append(fid)
+    fchar = FMT_ALL_TOKEN_MAP.get(fmt)
+    if fchar and fchar in tok.stoi:
+        ids.append(tok.stoi[fchar])
+    if tone is not None and hasattr(tok, "tone_id") and fmt != "ci":
+        tid = tok.tone_id(int(tone))
+        if tid is not None:
+            ids.append(tid)
+    if cipai and CIPAI_SEP_TOKEN in tok.stoi:
+        ids += tok.encode(cipai) + [tok.stoi[CIPAI_SEP_TOKEN]]
     prefix_len = len(ids)
     if TITLE_SEP_TOKEN in tok.stoi and title:
         ids += tok.encode(title) + [tok.stoi[TITLE_SEP_TOKEN]]
         prefix_len = len(ids)
     body = tok.encode(text) + ([tok.eos_id] if EOS_TOKEN in tok.stoi else [])
-    ids += body
+    ids = (ids + body)[: model.cfg.block_size]
+    if len(ids) <= prefix_len:
+        return torch.tensor(0.0, device=device)
     x = torch.tensor([ids], dtype=torch.long, device=device)
     logits, _ = model(x[:, :-1])
     logp = F.log_softmax(logits[0], dim=-1)
@@ -130,44 +142,64 @@ def _seq_logp(model, tok, text, fmt, title, device):
 
 def dpo_train(args):
     device = "cuda" if torch.cuda.is_available() else ("mps" if torch.backends.mps.is_available() else "cpu")
-    tok = CharTokenizer.load(os.path.join(BASE, args.tokenizer))
-    ck = torch.load(os.path.join(BASE, args.ckpt), map_location=device, weights_only=False)
+    tok_path = args.tokenizer if os.path.isabs(args.tokenizer) else os.path.join(BASE, args.tokenizer)
+    ckpt_path = args.ckpt if os.path.isabs(args.ckpt) else os.path.join(BASE, args.ckpt)
+    pairs_path = args.pairs if os.path.isabs(args.pairs) else os.path.join(BASE, args.pairs)
+    tok = CharTokenizer.load(tok_path)
+    ck = load_checkpoint(ckpt_path, device=device)
     mcfg = ModelConfig(**ck["model_config"]); mcfg.vocab_size = tok.vocab_size
-    policy = MiniGPT(mcfg).to(device); policy.load_state_dict(ck["model_state"]); policy.train()
+    # DPO 期间关闭 dropout（policy.eval() 但开启梯度），消除 policy - ref 之间的随机 dropout 噪声
+    policy = MiniGPT(mcfg).to(device); policy.load_state_dict(ck["model_state"]); policy.eval()
     ref = MiniGPT(mcfg).to(device); ref.load_state_dict(ck["model_state"]); ref.eval()
     for p in ref.parameters():
         p.requires_grad_(False)
 
-    pairs = [json.loads(l) for l in open(os.path.join(BASE, args.pairs), encoding="utf-8") if l.strip()]
+    pairs = [json.loads(l) for l in open(pairs_path, encoding="utf-8") if l.strip()]
     if not pairs:
         print("[warn] 无偏好对，先跑 build-pairs"); return
     opt = torch.optim.AdamW(policy.parameters(), lr=args.lr, weight_decay=0.0)
     beta = args.beta
+    use_bf16 = bool(getattr(args, "bf16", False)) and device == "cuda"
     t0 = time.time()
     for step in range(args.max_iters):
         batch = random.sample(pairs, min(args.batch_size, len(pairs)))
-        loss = 0.0
-        for ex in batch:
-            fmt, title = ex["fmt"], ex.get("title", "")
-            pc = _seq_logp(policy, tok, ex["chosen"], fmt, title, device)
-            pr = _seq_logp(policy, tok, ex["rejected"], fmt, title, device)
-            with torch.no_grad():
-                rc = _seq_logp(ref, tok, ex["chosen"], fmt, title, device)
-                rr = _seq_logp(ref, tok, ex["rejected"], fmt, title, device)
-            # DPO: -log sigmoid(beta * ((pc-rc) - (pr-rr)))
-            margin = beta * ((pc - rc) - (pr - rr))
-            loss = loss - F.logsigmoid(margin)
-        loss = loss / len(batch)
+        loss = torch.tensor(0.0, device=device)
+        with torch.amp.autocast("cuda", dtype=torch.bfloat16, enabled=use_bf16):
+            for ex in batch:
+                fmt = ex["fmt"]
+                title = ex.get("title", "")
+                tone = ex.get("tone")
+                cipai = ex.get("cipai", "")
+                pc = _seq_logp(policy, tok, ex["chosen"], fmt, title, device, tone=tone, cipai=cipai)
+                pr = _seq_logp(policy, tok, ex["rejected"], fmt, title, device, tone=tone, cipai=cipai)
+                with torch.no_grad():
+                    rc = _seq_logp(ref, tok, ex["chosen"], fmt, title, device, tone=tone, cipai=cipai)
+                    rr = _seq_logp(ref, tok, ex["rejected"], fmt, title, device, tone=tone, cipai=cipai)
+                margin = beta * ((pc - rc) - (pr - rr))
+                loss = loss - F.logsigmoid(margin)
+            loss = loss / len(batch)
         opt.zero_grad(set_to_none=True)
         loss.backward()
         torch.nn.utils.clip_grad_norm_(policy.parameters(), 1.0)
         opt.step()
         if step % 50 == 0 or step == args.max_iters - 1:
-            print(f"step {step} | dpo_loss {float(loss):.4f} | elapsed {time.time()-t0:.1f}s")
-    out = os.path.join(BASE, args.out)
+            print(f"step {step} | dpo_loss {float(loss):.4f} | elapsed {time.time()-t0:.1f}s", flush=True)
+    out = args.out if os.path.isabs(args.out) else os.path.join(BASE, args.out)
     os.makedirs(os.path.dirname(out), exist_ok=True)
-    torch.save({"model_state": policy.state_dict(), "model_config": ck["model_config"],
-                "vocab_size": tok.vocab_size, "note": "v10 DPO-aligned"}, out)
+    if out.endswith(".safetensors"):
+        save_safetensors(
+            policy.state_dict(),
+            out,
+            metadata={
+                "model_config": json.dumps(ck["model_config"], ensure_ascii=False, separators=(",", ":")),
+                "variant": "v11_sm_dpo",
+                "step": str(args.max_iters),
+                "val_loss": str(ck.get("val_loss", "")),
+            },
+        )
+    else:
+        torch.save({"model_state": policy.state_dict(), "model_config": ck["model_config"],
+                    "vocab_size": tok.vocab_size, "note": "DPO-aligned"}, out)
     print(f"[done] -> {out}")
 
 
@@ -250,6 +282,7 @@ def main():
     tr.add_argument("--beta", type=float, default=0.1)
     tr.add_argument("--max_iters", type=int, default=600)
     tr.add_argument("--batch_size", type=int, default=8)
+    tr.add_argument("--bf16", action="store_true")
 
     co = sub.add_parser("train-coh")
     co.add_argument("--ckpt", default="checkpoints/v10/v10_m_final.pt")

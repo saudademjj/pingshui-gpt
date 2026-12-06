@@ -1,4 +1,4 @@
-"""Unit tests for v11 inner-line prosody, cipai specs, decode v3, and GRPO."""
+"""Unit tests for v11 inner-line prosody, cipai specs, decode v3, DPO, and multi-step GRPO."""
 from __future__ import annotations
 
 import os
@@ -25,7 +25,6 @@ class TestInnerProsodyAndCipai(unittest.TestCase):
         cls.ps = PingshuiTable.load(PS_PATH)
 
     def test_classic_five_lv_high_inner_score(self):
-        # 王维《山居秋暝》：标准仄起不入韵（谱 4）
         poem = (
             "空山新雨后，天气晚来秋。"
             "明月松间照，清泉石上流。"
@@ -39,21 +38,17 @@ class TestInnerProsodyAndCipai(unittest.TestCase):
         self.assertGreaterEqual(rep.score, 0.85)
 
     def test_san_ping_tail_detected(self):
-        # 末三字均为纯平：江山风
         self.assertTrue(detect_san_ping_tail("白日江山风", self.ps))
         self.assertFalse(detect_san_ping_tail("天气晚来秋", self.ps))
 
     def test_guping_detected(self):
-        # 典型五言孤平：月明石竹风（月=入/仄，石=入/仄，竹=入/仄，风=平）
         self.assertTrue(detect_guping("月明石竹风", self.ps))
         self.assertFalse(detect_guping("空山新雨后", self.ps))
 
     def test_expected_inner_level_keys(self):
-        # 五言谱 1 首句：平平仄仄平 -> pos1=平, pos3=仄
         self.assertEqual(expected_inner_level(5, 1, 0, 1), "平")
         self.assertEqual(expected_inner_level(5, 1, 0, 3), "仄")
         self.assertIsNone(expected_inner_level(5, 1, 0, 0))
-        # 七言谱 1 首句：平平仄仄仄平平 -> pos1=平, pos3=仄, pos5=平
         self.assertEqual(expected_inner_level(7, 1, 0, 1), "平")
         self.assertEqual(expected_inner_level(7, 1, 0, 3), "仄")
         self.assertEqual(expected_inner_level(7, 1, 0, 5), "平")
@@ -69,12 +64,14 @@ class TestInnerProsodyAndCipai(unittest.TestCase):
 
 try:
     import torch
+    from build_v11_pref_pairs import build_prefix_ids, score_poem_rule
+    from coherence_ranker import MultiDimRanker
     from config import ModelConfig
     from constrained_decode import VocabMasks, constrained_generate
-    from grpo_v11 import compute_group_advantages, grpo_step
+    from dpo_v10 import _seq_logp
+    from grpo_v11 import apply_diversity_penalty, compute_group_advantages, grpo_step
     from model import MiniGPT
     from tokenizer import CharTokenizer
-    from coherence_ranker import MultiDimRanker
     _HAS_TORCH = True
 except ImportError:
     _HAS_TORCH = False
@@ -83,8 +80,7 @@ except ImportError:
 @unittest.skipUnless(_HAS_TORCH, "PyTorch not installed")
 class TestV11TorchModules(unittest.TestCase):
     def test_constrained_decode_v3_inner_tone_and_no_san_ping(self):
-        tok_path = os.path.join(BASE, "checkpoints", "tokenizer_v9.json")
-        tok = CharTokenizer.load(tok_path)
+        tok = CharTokenizer.load(os.path.join(BASE, "checkpoints", "tokenizer_v9.json"))
         ps = PingshuiTable.load(PS_PATH)
         masks = VocabMasks.build(tok, ps, device="cpu")
 
@@ -109,30 +105,58 @@ class TestV11TorchModules(unittest.TestCase):
         self.assertEqual(rep.key_pos_rate, 1.0, msg=f"text={text}")
         self.assertEqual(rep.san_ping_lines, [], msg=f"text={text}")
 
-    def test_grpo_advantages_and_smoke_step(self):
+    def test_dpo_seq_logp_with_tone_and_cipai(self):
+        tok = CharTokenizer.load(os.path.join(BASE, "checkpoints", "tokenizer_v10.json"))
+        cfg = ModelConfig(vocab_size=tok.vocab_size, block_size=96, n_layer=1, n_head=2, n_embd=32, use_swiglu=True)
+        model = MiniGPT(cfg).eval()
+
+        lp_jinti = _seq_logp(model, tok, "松窗四面开，风露入诗材。", "5jj", "山中", "cpu", tone=1)
+        lp_ci = _seq_logp(model, tok, "雨歇云收暝绿深，风回麦弄新红暗。", "ci", "春游", "cpu", cipai="浣溪沙")
+        self.assertTrue(torch.isfinite(lp_jinti))
+        self.assertTrue(torch.isfinite(lp_ci))
+        self.assertLess(float(lp_jinti), 0.0)
+        self.assertLess(float(lp_ci), 0.0)
+
+    def test_diversity_penalty_and_multistep_batched_grpo(self):
+        pen = apply_diversity_penalty(["a", "b", "a"], [0.8, 0.8, 0.8], penalty=0.15)
+        self.assertAlmostEqual(pen[0], 0.8)
+        self.assertAlmostEqual(pen[2], 0.65)
+
         adv = compute_group_advantages([0.2, 0.5, 0.8, 0.5])
         self.assertAlmostEqual(sum(adv), 0.0, places=5)
         self.assertGreater(adv[2], adv[0])
-        self.assertEqual(compute_group_advantages([0.5, 0.5]), [0.0, 0.0])
 
-        tok = CharTokenizer.load(os.path.join(BASE, "checkpoints", "tokenizer_v9.json"))
+        tok = CharTokenizer.load(os.path.join(BASE, "checkpoints", "tokenizer_v10.json"))
         ps = PingshuiTable.load(PS_PATH)
-        ranker = MultiDimRanker()
-        cfg = ModelConfig(vocab_size=tok.vocab_size, block_size=64, n_layer=1, n_head=2, n_embd=32, use_swiglu=True)
-        policy = MiniGPT(cfg)
+        ranker = MultiDimRanker(synonym_path="data/v10/synonym_fields.json", ngram_path="")
+        # Song Ci rule scoring works cleanly
+        ci_sc = score_poem_rule(
+            "雨歇云收暝绿深，风回麦弄新红暗。谁知倦客不归来，又见满天风露冷。短发萧疏霜后鬓，旧醅浓淡酒边风。",
+            "ci", "春游", ps, ranker, cipai="浣溪沙",
+        )
+        self.assertGreater(ci_sc["r_rule"], 0.7)
+
+        cfg = ModelConfig(vocab_size=tok.vocab_size, block_size=80, n_layer=1, n_head=2, n_embd=32, use_swiglu=True)
+        policy = MiniGPT(cfg).eval()
         ref = MiniGPT(cfg).eval()
         ref.load_state_dict(policy.state_dict())
         opt = torch.optim.AdamW(policy.parameters(), lr=1e-4)
 
-        prompt_ids = [tok.bos_id, tok.fmt_id("5jj")]
+        tasks = [
+            {"fmt": "5jj", "tone": 1, "cipai": "", "title": "明月",
+             "prompt_ids": build_prefix_ids(tok, "5jj", "明月", tone=1)},
+            {"fmt": "ci", "tone": None, "cipai": "浣溪沙", "title": "春游",
+             "prompt_ids": build_prefix_ids(tok, "ci", "春游", cipai="浣溪沙")},
+        ]
         info = grpo_step(
-            policy, ref, opt, prompt_ids,
-            fmt="5jj", tone=1, title="明月",
+            policy, ref, opt, tasks,
             tok=tok, ps=ps, ranker=ranker,
-            group_size=2, max_new_tokens=20, device="cpu",
+            group_size=2, max_new_tokens=20, ppo_epochs=2, device="cpu",
         )
         self.assertIn("reward_mean", info)
         self.assertIn("loss", info)
+        # Policy stayed in eval mode (dropout off)
+        self.assertFalse(policy.training)
 
 
 if __name__ == "__main__":

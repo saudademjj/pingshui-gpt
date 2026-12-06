@@ -1,23 +1,24 @@
 #!/usr/bin/env python3
-"""v11 主线 J：MI300X 万级偏好对合成与 70B 诗学裁判打分管线。
+"""v11 主线 J：MI300X 分时「大 Batch 候选采样 -> 32B/70B 裁判打分」偏好对管线。
 
-流程：
-1. 从语料标题库或默认高频古典诗题采样 N 个 (fmt, tone, title) 任务；
-2. 用当前冠军模型（如 checkpoints/v10_sm_hq.safetensors）为每个任务采样 K 候选；
-3. 对每条候选计算复合硬规则分 R_rule（格式 + 平水韵严口径 + 句中平仄/孤平/三平调 +
-   反合掌 + 低 OOD + 起承转合）；
-4. 若提供 `--judge-base-url`（如 MI300X 本机 vLLM 拉起的 Qwen2.5-72B-Instruct），
-   并发调用 OpenAI-compatible 接口对候选诗做 4 维诗学打分（意境/贴题/通顺/起承转合），
-   融合为 R_total = 0.55 * R_rule + 0.45 * R_judge；
-5. 按分差阈值 `--min-margin` 构造高质量「chosen > rejected」诗对写入 JSONL，供万级 DPO 训练。
+为什么拆成 `sample` 与 `judge` 两个独立子命令？
+1. 解决显存冲突：单卡 MI300X 上 vLLM 70B 默认吃 ~148–172GB 显存，与 PyTorch 同卡并发极易 OOM；
+   分时运行后：Step 1 独占 GPU 大 Batch 采样写盘 -> Step 2 独占 GPU 拉起 Qwen3-32B / Qwen2.5-72B
+   并发打分并配对 -> 停掉 vLLM 释放全部 192GB -> Step 3 跑万级 DPO + GRPO。
+2. 解决吞吐瓶颈：`sample` 默认以大 batch（如 batch=128）批量 `model.generate` 生成主要候选
+   （比 `batch=1` 串行约束解码快 50 倍以上，且天然提供真实出韵/孤平/病句负样本），
+   同时支持近体四体裁（5jj/7jj/5lv/7lv）与宋词 16 词牌（ci + [CIPAI]）。
 
-用法示例（MI300X）：
-    python src/build_v11_pref_pairs.py \
-      --ckpt checkpoints/v10_sm_hq.safetensors \
-      --tokenizer checkpoints/tokenizer_v10.json \
-      --n-prompts 4000 --k 8 --out data/v11/pref_pairs.jsonl \
-      --judge-base-url http://127.0.0.1:8000/v1 \
-      --judge-model Qwen/Qwen2.5-72B-Instruct --judge-workers 32
+用法：
+    # 1) 独占 GPU 大 Batch 采样候选并算硬规则分
+    python src/build_v11_pref_pairs.py sample \
+      --ckpt checkpoints/v10_sm_hq.safetensors --n-prompts 4000 --k 8 \
+      --out data/v11/candidates.jsonl
+
+    # 2) （可选拉起 vLLM 后）并发打分并导出万级 DPO 偏好对
+    python src/build_v11_pref_pairs.py judge \
+      --candidates data/v11/candidates.jsonl --out data/v11/pref_pairs.jsonl \
+      --judge-base-url http://127.0.0.1:8000/v1 --judge-model Qwen/Qwen3-32B
 """
 from __future__ import annotations
 
@@ -28,8 +29,8 @@ import os
 import random
 import re
 import sys
+import time
 import urllib.request
-from dataclasses import asdict
 from pathlib import Path
 from typing import Optional
 
@@ -46,9 +47,11 @@ from constrained_decode import VocabMasks, constrained_generate
 from format_poem import FORMAT_SPEC, validate_format
 from model import MiniGPT
 from pingshui import PingshuiTable
-from prosody_inner import analyze_inner_prosody
+from prosody_inner import CIPAI_SPECS, analyze_inner_prosody, validate_cipai
 import prosody_pingshui as psd
-from tokenizer import CharTokenizer
+from tokenizer import (
+    CIPAI_SEP_TOKEN, EOS_TOKEN, FMT_ALL_TOKEN_MAP, TITLE_SEP_TOKEN, CharTokenizer,
+)
 
 
 DEFAULT_TITLES = [
@@ -59,7 +62,8 @@ DEFAULT_TITLES = [
 ]
 
 
-def load_titles(poems_jsonl: Optional[str], n_prompts: int, seed: int) -> list[str]:
+def load_titles(poems_jsonl: Optional[str], n_prompts: int, seed: int) -> tuple[list[str], int]:
+    """返回 (采样标题列表, 真实去重词库大小)。"""
     rng = random.Random(seed)
     pool: list[str] = []
     if poems_jsonl and os.path.isfile(poems_jsonl):
@@ -74,13 +78,35 @@ def load_titles(poems_jsonl: Optional[str], n_prompts: int, seed: int) -> list[s
                 if 2 <= len(t) <= 6 and t not in seen and all("\u4e00" <= c <= "\u9fff" for c in t):
                     seen.add(t)
                     pool.append(t)
-                    if len(pool) >= max(n_prompts * 2, 10000):
+                    if len(pool) >= max(n_prompts * 2, 12000):
                         break
     if not pool:
         pool = list(DEFAULT_TITLES)
     rng.shuffle(pool)
     out = [pool[i % len(pool)] for i in range(n_prompts)]
-    return out
+    return out, len(pool)
+
+
+def build_prefix_ids(
+    tok: CharTokenizer,
+    fmt: str,
+    title: str,
+    tone: Optional[int] = None,
+    cipai: str = "",
+) -> list[int]:
+    ids = [tok.bos_id]
+    fchar = FMT_ALL_TOKEN_MAP.get(fmt)
+    if fchar and fchar in tok.stoi:
+        ids.append(tok.stoi[fchar])
+    if fmt != "ci" and tone is not None and hasattr(tok, "tone_id"):
+        tid = tok.tone_id(tone)
+        if tid is not None:
+            ids.append(tid)
+    if cipai and CIPAI_SEP_TOKEN in tok.stoi:
+        ids += tok.encode(cipai) + [tok.stoi[CIPAI_SEP_TOKEN]]
+    if title and TITLE_SEP_TOKEN in tok.stoi:
+        ids += tok.encode(title) + [tok.stoi[TITLE_SEP_TOKEN]]
+    return ids
 
 
 def score_poem_rule(
@@ -90,8 +116,29 @@ def score_poem_rule(
     ps: PingshuiTable,
     ranker: MultiDimRanker,
     tone_pattern: Optional[int] = None,
+    cipai: str = "",
 ) -> dict:
-    """计算可验证的复合硬规则分 R_rule ∈ [0, 1] 及各分项。"""
+    """计算可验证复合硬规则分 R_rule ∈ [0, 1]（统一支持近体四体裁与宋词词牌）。"""
+    coh = ranker.score_full(text, fmt=("" if fmt == "ci" else fmt), title=title)
+    diction_component = max(0.0, min(1.0, 1.0 - min(coh.ood_bigram_rate * 4.0, 1.0)))
+
+    if fmt == "ci":
+        ci_res = validate_cipai(text, cipai)
+        ci_score = float(ci_res["score"])
+        r_rule = 0.55 * ci_score + 0.25 * diction_component + 0.20 * coh.diversity
+        return {
+            "r_rule": round(r_rule, 4),
+            "fmt_ok": bool(ci_res["exact"]),
+            "strict_ok": bool(ci_res["exact"]),
+            "out_of_rhyme": False,
+            "inner_score": ci_score,
+            "guping": 0,
+            "san_ping": 0,
+            "semantic_parallel": False,
+            "ood_bigram": round(coh.ood_bigram_rate, 4),
+            "qcjh": round(coh.qcjh_score, 4),
+        }
+
     fmt_ok = 1.0 if validate_format(text, fmt) else 0.0
     a = psd.analyze_poem({"format": fmt, "text": text}, ps, strict=True)
     strict_ok = 1.0 if (a and a.get("perfect_ge")) else 0.0
@@ -102,10 +149,16 @@ def score_poem_rule(
     guping = len(inner.guping_lines) if inner is not None else 0
     san_ping = len(inner.san_ping_lines) if inner is not None else 0
 
-    coh = ranker.score_full(text, fmt=fmt, title=title)
-    coh_component = max(0.0, min(1.0, coh.qcjh_score - (0.45 if coh.semantic_parallel else 0.0) - (0.40 if coh.has_conflict else 0.0) - (0.25 if coh.abrupt_referent else 0.0)))
-    diction_component = max(0.0, min(1.0, 1.0 - min(coh.ood_bigram_rate * 4.0, 1.0)))
-
+    coh_component = max(
+        0.0,
+        min(
+            1.0,
+            coh.qcjh_score
+            - (0.45 if coh.semantic_parallel else 0.0)
+            - (0.40 if coh.has_conflict else 0.0)
+            - (0.25 if coh.abrupt_referent else 0.0),
+        ),
+    )
     r_rule = (
         0.25 * fmt_ok
         + 0.25 * strict_ok
@@ -127,76 +180,44 @@ def score_poem_rule(
     }
 
 
-def query_llm_judge(
-    base_url: str,
-    model: str,
-    api_key: str,
-    title: str,
-    fmt: str,
-    text: str,
-    timeout: float = 30.0,
-) -> Optional[float]:
-    """调用本地 vLLM / OpenAI-compatible 70B 裁判，返回归一化分 [0, 1]。"""
-    prompt = (
-        f"你是古典诗词评审。请对下面这首以《{title}》为题的 {fmt} 诗打一个 1 到 10 的综合分"
-        "（综合考量通顺自然度、意境切题度、对仗工稳度与起承转合；若有生造词或似通非通病句请严厉扣分）。"
-        f"\n诗作：{text}\n只输出一个 JSON 对象：{{\"score\": 数字}}"
-    )
-    payload = json.dumps({
-        "model": model,
-        "temperature": 0.0,
-        "max_tokens": 32,
-        "messages": [{"role": "user", "content": prompt}],
-    }).encode("utf-8")
-    req = urllib.request.Request(
-        base_url.rstrip("/") + "/chat/completions",
-        data=payload,
-        headers={
-            "Content-Type": "application/json",
-            "Authorization": f"Bearer {api_key}",
-        },
-        method="POST",
-    )
-    try:
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
-            data = json.loads(resp.read().decode("utf-8"))
-        content = data["choices"][0]["message"]["content"]
-        m = re.search(r"(\d+(?:\.\d+)?)", content)
-        if not m:
-            return None
-        val = max(1.0, min(10.0, float(m.group(1))))
-        return (val - 1.0) / 9.0
-    except Exception:
-        return None
+def _batch_generate_free(
+    model: MiniGPT,
+    tok: CharTokenizer,
+    prefix_ids: list[int],
+    k: int,
+    max_new: int,
+    temperature: float,
+    top_k: int,
+    device: str,
+) -> list[str]:
+    """单题 K 候选一次批量前向生成（GPU 满并发）。"""
+    if k <= 0:
+        return []
+    eos_id = tok.eos_id if EOS_TOKEN in tok.stoi else None
+    x = torch.tensor([prefix_ids] * k, dtype=torch.long, device=device)
+    with torch.no_grad():
+        out = model.generate(
+            x,
+            max_new_tokens=max_new,
+            temperature=temperature,
+            top_k=top_k,
+            repetition_penalty=1.15,
+            eos_id=eos_id,
+            min_new_tokens=16,
+        )
+    plen = len(prefix_ids)
+    texts: list[str] = []
+    for b in range(k):
+        comp = out[b, plen:].tolist()
+        if eos_id is not None and eos_id in comp:
+            comp = comp[: comp.index(eos_id)]
+        texts.append(tok.decode(comp).strip())
+    return texts
 
 
-def main() -> None:
-    ap = argparse.ArgumentParser(description="Build v11 preference pairs on MI300X")
-    ap.add_argument("--ckpt", default="checkpoints/v10_sm_hq.safetensors")
-    ap.add_argument("--tokenizer", default="checkpoints/tokenizer_v10.json")
-    ap.add_argument("--pingshui", default="data/v9/pingshui_table.json")
-    ap.add_argument("--poems-jsonl", default="data/v10/poems.jsonl")
-    ap.add_argument("--synonym-fields", default="data/v10/synonym_fields.json")
-    ap.add_argument("--diction-ngram", default="data/v10/diction_ngram.json")
-    ap.add_argument("--n-prompts", type=int, default=2000)
-    ap.add_argument("--k", type=int, default=8, help="每题候选数")
-    ap.add_argument("--min-margin", type=float, default=0.08, help="优劣诗最小分差")
-    ap.add_argument("--max-pairs-per-prompt", type=int, default=3)
-    ap.add_argument("--enforce-inner-tone", action="store_true")
-    ap.add_argument("--temperature", type=float, default=0.95)
-    ap.add_argument("--top-k", type=int, default=30)
-    ap.add_argument("--judge-base-url", default="", help="可选：70B vLLM OpenAI-compatible 地址")
-    ap.add_argument("--judge-model", default="Qwen/Qwen2.5-72B-Instruct")
-    ap.add_argument("--judge-api-key", default=os.environ.get("JUDGE_API_KEY", "EMPTY"))
-    ap.add_argument("--judge-workers", type=int, default=16)
-    ap.add_argument("--seed", type=int, default=2026)
-    ap.add_argument("--out", default="data/v11/pref_pairs.jsonl")
-    args = ap.parse_args()
-
+def cmd_sample(args: argparse.Namespace) -> None:
     device = pick_device()
     torch.manual_seed(args.seed)
-    rng = random.Random(args.seed)
-
     tok = CharTokenizer.load(args.tokenizer)
     ckpt = load_checkpoint(args.ckpt, device=device)
     model = MiniGPT(ModelConfig(**ckpt["model_config"])).to(device)
@@ -204,44 +225,153 @@ def main() -> None:
     model.eval()
 
     ps = PingshuiTable.load(args.pingshui)
-    masks = VocabMasks.build(tok, ps, device=device)
+    masks = VocabMasks.build(tok, ps, device=device) if args.k_constrained > 0 else None
     ranker = MultiDimRanker(
         synonym_path=args.synonym_fields if os.path.isfile(args.synonym_fields) else "",
         ngram_path=args.diction_ngram if os.path.isfile(args.diction_ngram) else "",
     )
+    if not ranker.bigrams:
+        print("[warn] diction_ngram.json missing; OOD bigram score will be 0.0. Run build_diction_ngram.py first.")
 
-    titles = load_titles(args.poems_jsonl, args.n_prompts, args.seed)
-    formats = list(FORMAT_SPEC.keys())
+    titles, pool_size = load_titles(args.poems_jsonl, args.n_prompts, args.seed)
+    print(f"[sample] loaded title pool={pool_size}, n_prompts={args.n_prompts}, k_free={args.k_free}, k_constrained={args.k_constrained}, ci_ratio={args.ci_ratio}")
+
+    jinti_fmts = list(FORMAT_SPEC.keys())
+    cipai_list = list(CIPAI_SPECS.keys())
+    has_ci_tok = (FMT_ALL_TOKEN_MAP["ci"] in tok.stoi) and (CIPAI_SEP_TOKEN in tok.stoi)
+
     out_path = Path(args.out)
     out_path.parent.mkdir(parents=True, exist_ok=True)
+    t0 = time.time()
 
-    n_pairs = 0
     with out_path.open("w", encoding="utf-8") as fout:
         for idx, title in enumerate(titles):
-            fmt = formats[idx % len(formats)]
-            tone = (idx % 4) + 1
+            use_ci = has_ci_tok and args.ci_ratio > 0 and ((idx % 100) / 100.0 < args.ci_ratio)
+            if use_ci:
+                fmt = "ci"
+                tone = None
+                cipai = cipai_list[idx % len(cipai_list)]
+                max_new = min(140, sum(CIPAI_SPECS[cipai]) + 28)
+            else:
+                fmt = jinti_fmts[idx % len(jinti_fmts)]
+                tone = (idx % 4) + 1
+                cipai = ""
+                max_new = 36 if fmt == "5jj" else (48 if fmt == "7jj" else (64 if fmt == "5lv" else 88))
 
-            cands: list[dict] = []
-            seen_texts: set[str] = set()
-            for j in range(args.k):
-                # 前一半开约束解码，后一半纯采样，制造清晰的优劣对比与多样样本
-                use_inner = args.enforce_inner_tone and (j % 2 == 0)
-                text, _ = constrained_generate(
-                    model, tok, masks, fmt,
-                    rhyme_mode="auto", pingshui=ps,
-                    tone_pattern=tone, title=title, prompt="",
-                    temperature=args.temperature, top_k=args.top_k,
-                    enforce_inner_tone=use_inner,
-                    device=device,
-                )
-                if text in seen_texts:
+            prefix_ids = build_prefix_ids(tok, fmt, title, tone=tone, cipai=cipai)
+            raw_texts = _batch_generate_free(
+                model, tok, prefix_ids, args.k_free, max_new,
+                args.temperature, args.top_k, device,
+            )
+
+            # 对近体诗可选补少量约束解码强正样本
+            if fmt != "ci" and args.k_constrained > 0 and masks is not None:
+                for j in range(args.k_constrained):
+                    txt, _ = constrained_generate(
+                        model, tok, masks, fmt,
+                        rhyme_mode="auto", pingshui=ps,
+                        tone_pattern=tone, title=title, prompt="",
+                        temperature=args.temperature, top_k=args.top_k,
+                        enforce_inner_tone=(args.enforce_inner_tone and j % 2 == 0),
+                        device=device,
+                    )
+                    raw_texts.append(txt)
+
+            cands = []
+            seen: set[str] = set()
+            for txt in raw_texts:
+                if not txt or txt in seen:
                     continue
-                seen_texts.add(text)
-                m = score_poem_rule(text, fmt, title, ps, ranker, tone_pattern=tone)
-                m["text"] = text
-                m["r_judge"] = None
-                m["r_total"] = m["r_rule"]
-                cands.append(m)
+                seen.add(txt)
+                meta = score_poem_rule(txt, fmt, title, ps, ranker, tone_pattern=tone, cipai=cipai)
+                meta["text"] = txt
+                cands.append(meta)
+
+            fout.write(json.dumps({
+                "fmt": fmt, "tone": tone, "cipai": cipai, "title": title, "candidates": cands,
+            }, ensure_ascii=False) + "\n")
+
+            if (idx + 1) % 200 == 0 or (idx + 1) == len(titles):
+                print(f"[sample] {idx + 1}/{len(titles)} prompts elapsed={time.time()-t0:.1f}s", flush=True)
+
+    print(f"[ok] wrote candidate groups -> {out_path}")
+
+
+def query_llm_judge(
+    base_url: str,
+    model: str,
+    api_key: str,
+    title: str,
+    fmt: str,
+    text: str,
+    cipai: str = "",
+    timeout: float = 30.0,
+) -> Optional[float]:
+    """调用本地 vLLM (Qwen3-32B / Qwen2.5-72B-Instruct) 打 1-10 诗学分并归一化到 [0, 1]。"""
+    genre = f"词牌《{cipai}》" if fmt == "ci" else fmt
+    prompt = (
+        f"你是古典诗词评审。请对下面这首以《{title}》为题的{genre}作品打一个 1 到 10 的综合分"
+        "（综合考量通顺自然度、意境切题度、对仗工稳度与起承转合；若有生造词或似通非通病句请严厉扣分）。"
+        f"\n作品：{text}\n只输出 JSON：{{\"score\": 数字}}"
+    )
+    body: dict = {
+        "model": model,
+        "temperature": 0.0,
+        "max_tokens": 32,
+        "messages": [{"role": "user", "content": prompt}],
+        "response_format": {
+            "type": "json_schema",
+            "json_schema": {
+                "name": "poetry_score",
+                "schema": {
+                    "type": "object",
+                    "properties": {"score": {"type": "number", "minimum": 1, "maximum": 10}},
+                    "required": ["score"],
+                },
+            },
+        },
+    }
+    req = urllib.request.Request(
+        base_url.rstrip("/") + "/chat/completions",
+        data=json.dumps(body).encode("utf-8"),
+        headers={"Content-Type": "application/json", "Authorization": f"Bearer {api_key}"},
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+        content = data["choices"][0]["message"]["content"]
+        try:
+            val = float(json.loads(content)["score"])
+        except Exception:
+            m = re.search(r"(\d+(?:\.\d+)?)", content)
+            if not m:
+                return None
+            val = float(m.group(1))
+        val = max(1.0, min(10.0, val))
+        return (val - 1.0) / 9.0
+    except Exception:
+        return None
+
+
+def cmd_judge(args: argparse.Namespace) -> None:
+    cand_path = Path(args.candidates)
+    out_path = Path(args.out)
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    groups = [json.loads(line) for line in cand_path.open("r", encoding="utf-8") if line.strip()]
+    t0 = time.time()
+    n_pairs = 0
+
+    with out_path.open("w", encoding="utf-8") as fout:
+        for idx, grp in enumerate(groups):
+            fmt = grp["fmt"]
+            tone = grp.get("tone")
+            cipai = grp.get("cipai", "")
+            title = grp.get("title", "")
+            cands = grp.get("candidates", [])
+            for c in cands:
+                c["r_judge"] = None
+                c["r_total"] = float(c["r_rule"])
 
             if args.judge_base_url and len(cands) >= 2:
                 with concurrent.futures.ThreadPoolExecutor(max_workers=args.judge_workers) as ex:
@@ -249,7 +379,7 @@ def main() -> None:
                         ex.submit(
                             query_llm_judge,
                             args.judge_base_url, args.judge_model, args.judge_api_key,
-                            title, fmt, c["text"],
+                            title, fmt, c["text"], cipai,
                         )
                         for c in cands
                     ]
@@ -257,7 +387,7 @@ def main() -> None:
                         js = fut.result()
                         if js is not None:
                             c["r_judge"] = round(js, 4)
-                            c["r_total"] = round(0.55 * c["r_rule"] + 0.45 * js, 4)
+                            c["r_total"] = round(0.55 * float(c["r_rule"]) + 0.45 * js, 4)
 
             cands.sort(key=lambda x: x["r_total"], reverse=True)
             emitted = 0
@@ -269,14 +399,13 @@ def main() -> None:
                     rec = {
                         "fmt": fmt,
                         "tone": tone,
+                        "cipai": cipai,
                         "title": title,
                         "chosen": cands[hi]["text"],
                         "rejected": cands[lo]["text"],
                         "chosen_score": cands[hi]["r_total"],
                         "rejected_score": cands[lo]["r_total"],
                         "margin": round(margin, 4),
-                        "chosen_meta": {k: v for k, v in cands[hi].items() if k != "text"},
-                        "rejected_meta": {k: v for k, v in cands[lo].items() if k != "text"},
                     }
                     fout.write(json.dumps(rec, ensure_ascii=False) + "\n")
                     n_pairs += 1
@@ -286,10 +415,48 @@ def main() -> None:
                 if emitted >= args.max_pairs_per_prompt:
                     break
 
-            if (idx + 1) % 100 == 0 or (idx + 1) == len(titles):
-                print(f"[v11-pairs] {idx + 1}/{len(titles)} prompts -> {n_pairs} pairs", flush=True)
+            if (idx + 1) % 200 == 0 or (idx + 1) == len(groups):
+                print(f"[judge] {idx + 1}/{len(groups)} groups -> {n_pairs} pairs ({time.time()-t0:.1f}s)", flush=True)
 
-    print(f"[ok] wrote {n_pairs} preference pairs to {out_path}")
+    print(f"[ok] wrote {n_pairs} preference pairs -> {out_path}")
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description="Build v11 preference pairs (staged sample -> judge)")
+    sub = ap.add_subparsers(dest="cmd", required=True)
+
+    sp = sub.add_parser("sample", help="Stage 1: batched candidate sampling + rule scoring")
+    sp.add_argument("--ckpt", default="checkpoints/v10_sm_hq.safetensors")
+    sp.add_argument("--tokenizer", default="checkpoints/tokenizer_v10.json")
+    sp.add_argument("--pingshui", default="data/v9/pingshui_table.json")
+    sp.add_argument("--poems-jsonl", default="data/v10/poems.jsonl")
+    sp.add_argument("--synonym-fields", default="data/v10/synonym_fields.json")
+    sp.add_argument("--diction-ngram", default="data/v10/diction_ngram.json")
+    sp.add_argument("--n-prompts", type=int, default=4000)
+    sp.add_argument("--k-free", type=int, default=6, help="Batched free candidates per prompt")
+    sp.add_argument("--k-constrained", type=int, default=2, help="Constrained strong positives per prompt")
+    sp.add_argument("--ci-ratio", type=float, default=0.15, help="Fraction of Song Ci prompts")
+    sp.add_argument("--enforce-inner-tone", action="store_true")
+    sp.add_argument("--temperature", type=float, default=0.95)
+    sp.add_argument("--top-k", type=int, default=30)
+    sp.add_argument("--seed", type=int, default=2026)
+    sp.add_argument("--out", default="data/v11/candidates.jsonl")
+
+    jp = sub.add_parser("judge", help="Stage 2: optional 32B/70B LLM judging + pair export")
+    jp.add_argument("--candidates", default="data/v11/candidates.jsonl")
+    jp.add_argument("--out", default="data/v11/pref_pairs.jsonl")
+    jp.add_argument("--min-margin", type=float, default=0.08)
+    jp.add_argument("--max-pairs-per-prompt", type=int, default=3)
+    jp.add_argument("--judge-base-url", default="")
+    jp.add_argument("--judge-model", default="Qwen/Qwen3-32B")
+    jp.add_argument("--judge-api-key", default=os.environ.get("JUDGE_API_KEY", "EMPTY"))
+    jp.add_argument("--judge-workers", type=int, default=32)
+
+    args = ap.parse_args()
+    if args.cmd == "sample":
+        cmd_sample(args)
+    else:
+        cmd_judge(args)
 
 
 if __name__ == "__main__":

@@ -29,6 +29,7 @@ _HERE = os.path.dirname(os.path.abspath(__file__))
 if _HERE not in sys.path:
     sys.path.insert(0, _HERE)
 
+from checkpoint import load_checkpoint
 from config import ModelConfig, TrainConfig, device_info
 from coherence_ranker import MultiDimRanker
 from constrained_decode import VocabMasks, constrained_generate, ConstraintStats
@@ -72,13 +73,16 @@ def find_ckpts(args):
     if args.ckpt:
         return args.ckpt
     if args.ckpt_dir:
-        return [p for p in sorted(glob.glob(os.path.join(args.ckpt_dir, "*.pt")))
-                if not os.path.basename(p).startswith("tokenizer")]
+        found = sorted(
+            glob.glob(os.path.join(args.ckpt_dir, "*.safetensors"))
+            + glob.glob(os.path.join(args.ckpt_dir, "*.pt"))
+        )
+        return [p for p in found if not os.path.basename(p).startswith("tokenizer")]
     raise SystemExit("需提供 --ckpt 或 --ckpt_dir")
 
 
 def load_model(path, tok, device):
-    ck = torch.load(path, map_location=device, weights_only=False)
+    ck = load_checkpoint(path, device=device)
     mcfg = ModelConfig(**ck["model_config"]); mcfg.vocab_size = tok.vocab_size
     m = MiniGPT(mcfg).to(device); m.load_state_dict(ck["model_state"]); m.eval()
     return m, mcfg, ck
