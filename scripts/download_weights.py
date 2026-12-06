@@ -1,0 +1,128 @@
+#!/usr/bin/env python3
+"""Download pre-trained Pingshui-GPT checkpoints from GitHub Releases.
+
+Usage:
+    python scripts/download_weights.py              # Download champion v10_sm_hq.pt (~115 MB)
+    python scripts/download_weights.py --all        # Download v10_sm_hq, v10_sm_dpo, and v9
+    python scripts/download_weights.py --model v9   # Download a specific checkpoint
+    python scripts/download_weights.py --mirror https://gh-proxy.com/  # Optional proxy prefix
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import os
+import sys
+import urllib.request
+from pathlib import Path
+
+REPO = "saudademjj/pingshui-gpt"
+RELEASE_TAG = "v10.0"
+BASE_URL = f"https://github.com/{REPO}/releases/download/{RELEASE_TAG}"
+
+MODELS: dict[str, dict[str, str]] = {
+    "v10_sm_hq": {
+        "filename": "v10_sm_hq.pt",
+        "sha256": "76db8d75bb5be9eb361a87aac2fd7ad608e01be69bf9b1f02a26c448948a4ae8",
+        "desc": "v10 champion (29.4M, SwiGLU+QK-Norm, HQ-finetuned, recommended)",
+    },
+    "v10_sm_dpo": {
+        "filename": "v10_sm_dpo.pt",
+        "sha256": "cf759ba48028925be027f0af8ac38a37e3aa220b11a5d4f321fddb9f41df8d42",
+        "desc": "v10 DPO-aligned variant (29.4M)",
+    },
+    "v9": {
+        "filename": "mini_gpt_v9.pt",
+        "sha256": "e924cce73dc6ea5a1edd17992cc49061fea5151e1e3ca2647b9ab18e4515c86c",
+        "desc": "v9 lightweight baseline (5.65M, near-style Tang/Song poetry)",
+    },
+}
+
+
+def sha256_file(path: Path) -> str:
+    h = hashlib.sha256()
+    with path.open("rb") as f:
+        for chunk in iter(lambda: f.read(1024 * 1024), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def download_one(key: str, out_dir: Path, mirror: str = "", force: bool = False) -> None:
+    meta = MODELS[key]
+    filename = meta["filename"]
+    expected = meta["sha256"]
+    dst = out_dir / filename
+    out_dir.mkdir(parents=True, exist_ok=True)
+
+    if dst.exists() and not force:
+        actual = sha256_file(dst)
+        if actual == expected:
+            print(f"[skip] {dst} already exists and SHA256 matches.")
+            return
+        print(f"[warn] {dst} checksum mismatch; re-downloading...")
+
+    url = f"{BASE_URL}/{filename}"
+    if mirror:
+        url = mirror.rstrip("/") + "/" + url
+
+    print(f"[download] {key} ({meta['desc']})")
+    print(f"           {url}")
+    tmp = dst.with_suffix(dst.suffix + ".part")
+
+    def _progress(block_num: int, block_size: int, total_size: int) -> None:
+        done = block_num * block_size
+        if total_size > 0:
+            pct = min(100.0, done * 100.0 / total_size)
+            mb_done = done / (1024 * 1024)
+            mb_tot = total_size / (1024 * 1024)
+            sys.stdout.write(f"\r           {pct:5.1f}% ({mb_done:.1f}/{mb_tot:.1f} MB)")
+        else:
+            sys.stdout.write(f"\r           {done / (1024 * 1024):.1f} MB")
+        sys.stdout.flush()
+
+    try:
+        urllib.request.urlretrieve(url, tmp, reporthook=_progress)
+        print()
+    except Exception as exc:
+        if tmp.exists():
+            tmp.unlink()
+        raise SystemExit(f"[error] Download failed: {exc}")
+
+    actual = sha256_file(tmp)
+    if actual != expected:
+        tmp.unlink()
+        raise SystemExit(
+            f"[error] SHA256 mismatch for {filename}!\n"
+            f"  expected: {expected}\n"
+            f"  actual:   {actual}"
+        )
+    tmp.replace(dst)
+    print(f"[ok] Saved {dst} (SHA256 verified)")
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description="Download Pingshui-GPT checkpoints.")
+    ap.add_argument(
+        "--model",
+        choices=list(MODELS.keys()),
+        default="v10_sm_hq",
+        help="Checkpoint to download (default: v10_sm_hq)",
+    )
+    ap.add_argument("--all", action="store_true", help="Download all checkpoints")
+    ap.add_argument("--out-dir", default="checkpoints", help="Target directory")
+    ap.add_argument(
+        "--mirror",
+        default=os.environ.get("GITHUB_PROXY", ""),
+        help="Optional GitHub download mirror prefix (or set GITHUB_PROXY env var)",
+    )
+    ap.add_argument("--force", action="store_true", help="Re-download even if present")
+    args = ap.parse_args()
+
+    out_dir = Path(args.out_dir)
+    keys = list(MODELS.keys()) if args.all else [args.model]
+    for k in keys:
+        download_one(k, out_dir, mirror=args.mirror, force=args.force)
+
+
+if __name__ == "__main__":
+    main()

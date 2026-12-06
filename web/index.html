@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="留白 · 从零实现的字符级 mini-GPT 唐诗生成器（v7）。一方宣纸，一首诗。">
+<meta name="theme-color" content="#16130f">
+<title>诗成 · 唐诗生成</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@200;300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body data-empty="true">
+
+<div class="grain" aria-hidden="true"></div>
+<div class="wash" aria-hidden="true"></div>
+
+<!-- 顶栏：克制、低对比 -->
+<header class="bar">
+  <a class="mark" href="#" aria-label="诗成">
+    <span class="mark-seal">诗成</span>
+  </a>
+  <nav class="bar-right">
+    <span id="model-info" class="bar-meta" title="模型信息">…</span>
+    <button id="theme-toggle" class="txt-btn" aria-label="切换明暗">明 / 暗</button>
+    <button id="history-toggle" class="txt-btn" aria-label="创作历史">
+      历卷<span class="count" id="hist-count" hidden>0</span>
+    </button>
+  </nav>
+</header>
+
+<!-- 舞台：唯一的主角 -->
+<main class="stage" id="stage">
+  <!-- 诗作之上的细注：格律 -->
+  <div class="stage-rubric" id="stage-rubric" hidden>
+    <span id="rubric-fmt">五言绝句</span>
+    <span class="rubric-sep" id="rubric-ok"></span>
+  </div>
+
+  <div class="paper" id="paper">
+    <div id="output" class="poem vertical is-empty" aria-live="polite">
+      <p class="empty-hint">于此落笔<br><span>成一首诗</span></p>
+    </div>
+    <div class="seal" id="seal" aria-hidden="true"><span>偶</span><span>成</span></div>
+  </div>
+
+  <!-- 诗作之下的细注：操作 + 元数据 -->
+  <div class="stage-foot">
+    <div class="poem-acts" id="poem-acts" hidden>
+      <button id="orient-toggle" class="ghost">横</button>
+      <span class="act-sep">·</span>
+      <button id="fav-btn" class="ghost">藏</button>
+      <span class="act-sep">·</span>
+      <button id="copy-btn" class="ghost">录</button>
+      <span class="act-sep">·</span>
+      <button id="export-btn" class="ghost">成笺</button>
+    </div>
+    <p id="meta" class="meta"></p>
+  </div>
+</main>
+
+<!-- 案台：低调的创作控制条 -->
+<section class="desk" id="desk">
+  <!-- 高级参数面板（向上弹出） -->
+  <div class="tune" id="tune" hidden>
+    <div class="tune-grid">
+      <label class="tune-item">采样
+        <select id="strategy">
+          <option value="topk" selected>top-k</option>
+          <option value="topp">top-p</option>
+          <option value="temperature">温度</option>
+          <option value="greedy">贪心</option>
+        </select>
+      </label>
+      <label class="tune-item">温度 <i id="temp-val">0.90</i>
+        <input type="range" id="temperature" min="0" max="1.5" step="0.05" value="0.9">
+      </label>
+      <label class="tune-item">top-k <i id="topk-val">20</i>
+        <input type="range" id="top_k" min="0" max="100" step="1" value="20">
+      </label>
+      <label class="tune-item">top-p <i id="topp-val">0.90</i>
+        <input type="range" id="top_p" min="0.1" max="1" step="0.05" value="0.9">
+      </label>
+      <label class="tune-item">重复惩罚 <i id="rep-val">1.15</i>
+        <input type="range" id="repetition_penalty" min="1" max="1.6" step="0.05" value="1.15">
+      </label>
+      <label class="tune-item">长度 <i id="len-val">100</i>
+        <input type="range" id="max_new_tokens" min="20" max="200" step="10" value="100">
+      </label>
+    </div>
+  </div>
+
+  <div class="desk-main">
+    <div class="desk-input">
+      <input type="text" id="prompt" maxlength="32" placeholder="起句…" value="春风" autocomplete="off">
+    </div>
+
+    <div class="desk-forms" id="format-tabs" role="tablist">
+      <button class="form active" data-value="5jj">五绝</button>
+      <button class="form" data-value="7jj">七绝</button>
+      <button class="form" data-value="5lv">五律</button>
+      <button class="form" data-value="7lv">七律</button>
+      <button class="form" data-value="">自由</button>
+    </div>
+
+    <div class="desk-act">
+      <button id="tune-toggle" class="txt-btn" aria-label="高级参数">调律</button>
+      <button id="generate-btn" class="brush-btn"><span>挥毫</span></button>
+    </div>
+  </div>
+</section>
+
+<!-- 诗笺导出预览 -->
+<div class="export-scrim" id="export-scrim" hidden>
+  <div class="export-modal" role="dialog" aria-modal="true" aria-label="诗笺预览">
+    <div class="export-canvas-wrap">
+      <canvas id="export-canvas" width="1080" height="1440"></canvas>
+    </div>
+    <div class="export-bar">
+      <div class="export-themes" id="export-themes">
+        <button class="ex-theme active" data-theme="rice" style="--sw:#efe7d5;--si:#22201b">宣纸</button>
+        <button class="ex-theme" data-theme="dark" style="--sw:#1b1813;--si:#ece4d3">玄夜</button>
+        <button class="ex-theme" data-theme="indigo" style="--sw:#2a3a4a;--si:#f0ece0">黛青</button>
+      </div>
+      <div class="export-acts">
+        <button id="export-close" class="ghost">关闭</button>
+        <button id="export-save" class="brush-btn"><span>存为图片</span></button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 历卷：历史抽屉 -->
+<div class="scrim" id="drawer-scrim" hidden></div>
+<aside class="drawer" id="drawer" aria-hidden="true">
+  <div class="drawer-head">
+    <h2>历卷</h2>
+    <button id="drawer-close" class="txt-btn" aria-label="关闭">闭</button>
+  </div>
+  <div class="drawer-stats" id="drawer-stats"></div>
+  <div class="drawer-filters">
+    <div class="seg" id="scope-seg">
+      <button class="seg-btn active" data-scope="mine">我的</button>
+      <button class="seg-btn" data-scope="all">众览</button>
+    </div>
+    <div class="seg" id="filter-seg">
+      <button class="seg-btn active" data-fmt="">不限</button>
+      <button class="seg-btn" data-fmt="5jj">五绝</button>
+      <button class="seg-btn" data-fmt="7jj">七绝</button>
+      <button class="seg-btn" data-fmt="5lv">五律</button>
+      <button class="seg-btn" data-fmt="7lv">七律</button>
+      <button class="seg-btn" data-fav="1">藏</button>
+    </div>
+  </div>
+  <div class="drawer-list" id="drawer-list">
+    <div class="drawer-empty">尚无记录</div>
+  </div>
+  <div class="drawer-more">
+    <button id="load-more" class="ghost" hidden>展卷更多</button>
+  </div>
+</aside>
+
+<script src="/static/app.js"></script>
+</body>
+</html>

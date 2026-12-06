@@ -1,0 +1,46 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+.venv_*/
+venv/
+.pytest_cache/
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+.kiro/
+
+# Model checkpoints (hosted on GitHub Releases / Hugging Face Hub)
+checkpoints/*.pt
+checkpoints/*.pth
+checkpoints/v7/
+checkpoints/v8/
+checkpoints/v9/
+checkpoints/v10/
+*.part
+
+# Large corpora & generated datasets (rebuild via src/prepare_data_v10.py)
+data/*.txt
+data/*.db
+data/*.sqlite*
+data/v7/
+data/v8/
+data/v9/*.txt
+data/v9/*.jsonl
+data/v9/title_map.json
+data/v9/summary.json
+data/v10/*.txt
+data/v10/*.jsonl
+data/v10/splits.json
+data/v10/diction_ngram.json
+data/v10/summary.json
+data/v10/raw/
+
+# Runtime logs & outputs
+*.log
+outputs/

@@ -1,0 +1,389 @@
+{
+  "device": "NVIDIA A100-SXM4-40GB",
+  "per_format": 10,
+  "candidates": 5,
+  "models": {
+    "v9": {
+      "ckpt": "/content/mini_gpt_poetry/checkpoints/mini_gpt_v9.pt",
+      "n_params": 5652240,
+      "config": {
+        "vocab_size": 6258,
+        "block_size": 128,
+        "n_layer": 6,
+        "n_head": 6,
+        "n_embd": 240,
+        "dropout": 0.15,
+        "bias": false,
+        "use_rope": true,
+        "use_rmsnorm": true,
+        "rope_base": 10000.0
+      },
+      "baseline": {
+        "n": 40,
+        "format_ok_rate": 0.95,
+        "perfect_ge_rate_strict": 0.55,
+        "out_of_rhyme_rate_strict": 0.275,
+        "dup_rhyme_rate": 0.175,
+        "tone_hit_rate": 0.975,
+        "semantic_parallelism_rate": 0.025,
+        "avg_ood_bigram": 0.030745,
+        "avg_qcjh": 0.8400000000000001,
+        "avg_title_relevance": 1.0,
+        "abrupt_referent_rate": 0.05,
+        "coherence_conflict_rate": 0.0,
+        "format_breakdown": {
+          "5jj": {
+            "n": 10,
+            "perfect_ge_rate_strict": 0.6,
+            "out_of_rhyme_rate_strict": 0.2,
+            "semantic_parallelism_rate": 0.0
+          },
+          "7jj": {
+            "n": 10,
+            "perfect_ge_rate_strict": 0.7,
+            "out_of_rhyme_rate_strict": 0.2,
+            "semantic_parallelism_rate": 0.0
+          },
+          "5lv": {
+            "n": 10,
+            "perfect_ge_rate_strict": 0.3,
+            "out_of_rhyme_rate_strict": 0.5,
+            "semantic_parallelism_rate": 0.0
+          },
+          "7lv": {
+            "n": 10,
+            "perfect_ge_rate_strict": 0.6,
+            "out_of_rhyme_rate_strict": 0.2,
+            "semantic_parallelism_rate": 0.1
+          }
+        },
+        "distinct_1": 0.3213,
+        "distinct_2": 0.8827,
+        "unique_poem_rate": 1.0,
+        "avg_ms_per_poem": 277.18,
+        "constraint_relax": {
+          "rhyme": 0,
+          "level": 0,
+          "fallback": 0
+        }
+      },
+      "constrained": {
+        "n": 40,
+        "format_ok_rate": 1.0,
+        "perfect_ge_rate_strict": 0.975,
+        "out_of_rhyme_rate_strict": 0.025,
+        "dup_rhyme_rate": 0.0,
+        "tone_hit_rate": 1.0,
+        "semantic_parallelism_rate": 0.025,
+        "avg_ood_bigram": 0.0395825,
+        "avg_qcjh": 0.8400000000000001,
+        "avg_title_relevance": 1.0,
+        "abrupt_referent_rate": 0.05,
+        "coherence_conflict_rate": 0.0,
+        "format_breakdown": {
+          "5jj": {
+            "n": 10,
+            "perfect_ge_rate_strict": 1.0,
+            "out_of_rhyme_rate_strict": 0.0,
+            "semantic_parallelism_rate": 0.0
+          },
+          "7jj": {
+            "n": 10,
+            "perfect_ge_rate_strict": 1.0,
+            "out_of_rhyme_rate_strict": 0.0,
+            "semantic_parallelism_rate": 0.0
+          },
+          "5lv": {
+            "n": 10,
+            "perfect_ge_rate_strict": 0.9,
+            "out_of_rhyme_rate_strict": 0.1,
+            "semantic_parallelism_rate": 0.0
+          },
+          "7lv": {
+            "n": 10,
+            "perfect_ge_rate_strict": 1.0,
+            "out_of_rhyme_rate_strict": 0.0,
+            "semantic_parallelism_rate": 0.1
+          }
+        },
+        "distinct_1": 0.3465,
+        "distinct_2": 0.8986,
+        "unique_poem_rate": 1.0,
+        "avg_ms_per_poem": 324.1,
+        "constraint_relax": {
+          "rhyme": 0,
+          "level": 0,
+          "fallback": 0
+        }
+      },
+      "rerank": {
+        "n": 40,
+        "format_ok_rate": 1.0,
+        "perfect_ge_rate_strict": 1.0,
+        "out_of_rhyme_rate_strict": 0.0,
+        "dup_rhyme_rate": 0.0,
+        "tone_hit_rate": 1.0,
+        "semantic_parallelism_rate": 0.0,
+        "avg_ood_bigram": 0.012235,
+        "avg_qcjh": 0.97,
+        "avg_title_relevance": 1.0,
+        "abrupt_referent_rate": 0.0,
+        "coherence_conflict_rate": 0.0,
+        "format_breakdown": {
+          "5jj": {
+            "n": 10,
+            "perfect_ge_rate_strict": 1.0,
+            "out_of_rhyme_rate_strict": 0.0,
+            "semantic_parallelism_rate": 0.0
+          },
+          "7jj": {
+            "n": 10,
+            "perfect_ge_rate_strict": 1.0,
+            "out_of_rhyme_rate_strict": 0.0,
+            "semantic_parallelism_rate": 0.0
+          },
+          "5lv": {
+            "n": 10,
+            "perfect_ge_rate_strict": 1.0,
+            "out_of_rhyme_rate_strict": 0.0,
+            "semantic_parallelism_rate": 0.0
+          },
+          "7lv": {
+            "n": 10,
+            "perfect_ge_rate_strict": 1.0,
+            "out_of_rhyme_rate_strict": 0.0,
+            "semantic_parallelism_rate": 0.0
+          }
+        },
+        "distinct_1": 0.3299,
+        "distinct_2": 0.9307,
+        "unique_poem_rate": 1.0,
+        "avg_ms_per_poem": 1616.68,
+        "constraint_relax": {
+          "rhyme": 0,
+          "level": 0,
+          "fallback": 0
+        }
+      },
+      "kv_cache_bench": {
+        "gen_tokens": 64,
+        "kv_cache_ms": 363.78,
+        "uncached_ms": 336.35,
+        "speedup": 0.92
+      }
+    },
+    "v10_sm_hq": {
+      "ckpt": "/content/mini_gpt_poetry/checkpoints/v10/v10_sm_hq.pt",
+      "n_params": 29386336,
+      "config": {
+        "vocab_size": 11137,
+        "block_size": 256,
+        "n_layer": 10,
+        "n_head": 8,
+        "n_embd": 448,
+        "dropout": 0.12,
+        "bias": false,
+        "use_rope": true,
+        "use_rmsnorm": true,
+        "rope_base": 10000.0,
+        "use_swiglu": true,
+        "use_qk_norm": true,
+        "use_prosody_head": true,
+        "n_rhyme_classes": 31,
+        "n_tone_classes": 3,
+        "use_coherence_head": false,
+        "coh_pool": "last",
+        "grad_checkpoint": false
+      },
+      "holdout_v10": {
+        "loss": 3.6162,
+        "ppl": 37.2
+      },
+      "baseline": {
+        "n": 40,
+        "format_ok_rate": 1.0,
+        "perfect_ge_rate_strict": 0.75,
+        "out_of_rhyme_rate_strict": 0.05,
+        "dup_rhyme_rate": 0.125,
+        "tone_hit_rate": 0.925,
+        "semantic_parallelism_rate": 0.025,
+        "avg_ood_bigram": 0.020042499999999998,
+        "avg_qcjh": 0.8699999999999999,
+        "avg_title_relevance": 1.0,
+        "abrupt_referent_rate": 0.025,
+        "coherence_conflict_rate": 0.05,
+        "format_breakdown": {
+          "5jj": {
+            "n": 10,
+            "perfect_ge_rate_strict": 0.7,
+            "out_of_rhyme_rate_strict": 0.1,
+            "semantic_parallelism_rate": 0.0
+          },
+          "7jj": {
+            "n": 10,
+            "perfect_ge_rate_strict": 0.8,
+            "out_of_rhyme_rate_strict": 0.1,
+            "semantic_parallelism_rate": 0.0
+          },
+          "5lv": {
+            "n": 10,
+            "perfect_ge_rate_strict": 0.9,
+            "out_of_rhyme_rate_strict": 0.0,
+            "semantic_parallelism_rate": 0.0
+          },
+          "7lv": {
+            "n": 10,
+            "perfect_ge_rate_strict": 0.6,
+            "out_of_rhyme_rate_strict": 0.0,
+            "semantic_parallelism_rate": 0.1
+          }
+        },
+        "distinct_1": 0.3521,
+        "distinct_2": 0.8736,
+        "unique_poem_rate": 1.0,
+        "avg_ms_per_poem": 520.71,
+        "constraint_relax": {
+          "rhyme": 0,
+          "level": 0,
+          "fallback": 0
+        }
+      },
+      "constrained": {
+        "n": 40,
+        "format_ok_rate": 1.0,
+        "perfect_ge_rate_strict": 1.0,
+        "out_of_rhyme_rate_strict": 0.0,
+        "dup_rhyme_rate": 0.0,
+        "tone_hit_rate": 0.925,
+        "semantic_parallelism_rate": 0.025,
+        "avg_ood_bigram": 0.030725000000000002,
+        "avg_qcjh": 0.89,
+        "avg_title_relevance": 1.0,
+        "abrupt_referent_rate": 0.0,
+        "coherence_conflict_rate": 0.075,
+        "format_breakdown": {
+          "5jj": {
+            "n": 10,
+            "perfect_ge_rate_strict": 1.0,
+            "out_of_rhyme_rate_strict": 0.0,
+            "semantic_parallelism_rate": 0.0
+          },
+          "7jj": {
+            "n": 10,
+            "perfect_ge_rate_strict": 1.0,
+            "out_of_rhyme_rate_strict": 0.0,
+            "semantic_parallelism_rate": 0.0
+          },
+          "5lv": {
+            "n": 10,
+            "perfect_ge_rate_strict": 1.0,
+            "out_of_rhyme_rate_strict": 0.0,
+            "semantic_parallelism_rate": 0.0
+          },
+          "7lv": {
+            "n": 10,
+            "perfect_ge_rate_strict": 1.0,
+            "out_of_rhyme_rate_strict": 0.0,
+            "semantic_parallelism_rate": 0.1
+          }
+        },
+        "distinct_1": 0.3563,
+        "distinct_2": 0.8764,
+        "unique_poem_rate": 1.0,
+        "avg_ms_per_poem": 570.36,
+        "constraint_relax": {
+          "rhyme": 0,
+          "level": 0,
+          "fallback": 0
+        }
+      },
+      "rerank": {
+        "n": 40,
+        "format_ok_rate": 1.0,
+        "perfect_ge_rate_strict": 1.0,
+        "out_of_rhyme_rate_strict": 0.0,
+        "dup_rhyme_rate": 0.0,
+        "tone_hit_rate": 1.0,
+        "semantic_parallelism_rate": 0.0,
+        "avg_ood_bigram": 0.007027500000000001,
+        "avg_qcjh": 0.97,
+        "avg_title_relevance": 1.0,
+        "abrupt_referent_rate": 0.0,
+        "coherence_conflict_rate": 0.075,
+        "format_breakdown": {
+          "5jj": {
+            "n": 10,
+            "perfect_ge_rate_strict": 1.0,
+            "out_of_rhyme_rate_strict": 0.0,
+            "semantic_parallelism_rate": 0.0
+          },
+          "7jj": {
+            "n": 10,
+            "perfect_ge_rate_strict": 1.0,
+            "out_of_rhyme_rate_strict": 0.0,
+            "semantic_parallelism_rate": 0.0
+          },
+          "5lv": {
+            "n": 10,
+            "perfect_ge_rate_strict": 1.0,
+            "out_of_rhyme_rate_strict": 0.0,
+            "semantic_parallelism_rate": 0.0
+          },
+          "7lv": {
+            "n": 10,
+            "perfect_ge_rate_strict": 1.0,
+            "out_of_rhyme_rate_strict": 0.0,
+            "semantic_parallelism_rate": 0.0
+          }
+        },
+        "distinct_1": 0.3576,
+        "distinct_2": 0.8964,
+        "unique_poem_rate": 1.0,
+        "avg_ms_per_poem": 2862.42,
+        "constraint_relax": {
+          "rhyme": 0,
+          "level": 0,
+          "fallback": 0
+        }
+      },
+      "kv_cache_bench": {
+        "gen_tokens": 64,
+        "kv_cache_ms": 747.49,
+        "uncached_ms": 717.86,
+        "speedup": 0.96
+      },
+      "ci_showcase": [
+        {
+          "cipai": "水调歌头",
+          "title": "中秋",
+          "text": "明月团扇，圆缺不圆缺。光风露冷，如在素娥寒白。独对此时怀抱，清兴满船明月，云淡桂花残。此夕何人伴，月上玉阑干。夜悄悄，秋声断，恨无憀。银河西畔，相见不忍一樽前。莫道今宵还是，只恐明朝又晚，一任客愁边。莫放杯中月，人自满长川。"
+        },
+        {
+          "cipai": "念奴娇",
+          "title": "赤壁",
+          "text": "金华天上，飞到人间万事，付与儿曹。且向南窗下坐，小窗幽梦，此志谁欤。夜深月色，照我冰壶。平生万事，更无言说处，何必问处须臾。但有白云千里，来此去，谁谓云间无路，还是我、莫把人扶。明日青春，又催白发，且趁清樽。"
+        },
+        {
+          "cipai": "浣溪沙",
+          "title": "春游",
+          "text": "雨歇云收暝绿，风回麦弄新红。谁知倦客不归否，又见满天风露中。短发萧疏霜后鬓，旧醅浓淡酒边风。"
+        },
+        {
+          "cipai": "蝶恋花",
+          "title": "秋思",
+          "text": "江风不碍征帆去。烟淡蒹葭，几点寒山雨。云里青门何处路。千岩落照归鸦暮。万井人家春欲暮。一霎西风，红日斜阳暮。明夜酒醒孤枕倦，故乡书信谁相许。"
+        },
+        {
+          "cipai": "临江仙",
+          "title": "夜泊",
+          "text": "夜深还又别，梦中一度清霜。月明千里思君伤。相逢应未久，两地隔重阳。"
+        },
+        {
+          "cipai": "满江红",
+          "title": "登楼",
+          "text": "山色横空碧，云容抹水青。西风吹酒醒，一棹醉中醒。独坐有谁堪共语，夜来明月照愁听。故人情厚意，江上有微星。"
+        }
+      ]
+    }
+  }
+}

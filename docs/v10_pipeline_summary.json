@@ -1,0 +1,78 @@
+{
+  "gpu": "NVIDIA A100-SXM4-40GB",
+  "phases": {
+    "phase1_sweep": {
+      "candidates": {
+        "v10_s": {
+          "n_params": 18452736,
+          "best_step": 2520,
+          "best_native_val_loss": 3.7026,
+          "fair_val192_loss": 3.7003,
+          "fair_val192_ppl": 40.46,
+          "baseline_fmt_ok": 1.0,
+          "baseline_perfect_ge": 0.3958,
+          "baseline_ood": 0.0176,
+          "baseline_qcjh": 0.9083,
+          "train_min": 0.0
+        },
+        "v10_sm": {
+          "n_params": 29386336,
+          "best_step": 2600,
+          "best_native_val_loss": 3.6464,
+          "fair_val192_loss": 3.6699,
+          "fair_val192_ppl": 39.25,
+          "baseline_fmt_ok": 0.9792,
+          "baseline_perfect_ge": 0.4375,
+          "baseline_ood": 0.0225,
+          "baseline_qcjh": 0.8583,
+          "train_min": 8.4
+        },
+        "v10_m": {
+          "n_params": 46057440,
+          "best_step": 2600,
+          "best_native_val_loss": 3.6262,
+          "fair_val192_loss": 3.6767,
+          "fair_val192_ppl": 39.52,
+          "baseline_fmt_ok": 1.0,
+          "baseline_perfect_ge": 0.4375,
+          "baseline_ood": 0.0193,
+          "baseline_qcjh": 0.8667,
+          "train_min": 10.78
+        }
+      },
+      "winner": "v10_sm"
+    },
+    "phase2_final": {
+      "variant": "v10_sm",
+      "final_iters": 3250,
+      "train_min": 8.5,
+      "quick_baseline": {
+        "format_ok_rate": 0.953125,
+        "perfect_ge_rate_strict": 0.578125,
+        "out_of_rhyme_rate_strict": 0.203125,
+        "distinct_2": 0.8552,
+        "avg_ood_bigram": 0.032159375,
+        "avg_qcjh": 0.88125
+      }
+    },
+    "phase3_hq": {
+      "hq_accepted_for_dpo": true,
+      "dpo_init_ckpt": "checkpoints/v10/v10_sm_hq.pt",
+      "quick_baseline": {
+        "format_ok_rate": 1.0,
+        "perfect_ge_rate_strict": 0.671875,
+        "out_of_rhyme_rate_strict": 0.125,
+        "distinct_2": 0.8576,
+        "avg_ood_bigram": 0.0245703125,
+        "avg_qcjh": 0.85625
+      }
+    },
+    "phase4_dpo_coh": {
+      "n_pairs": 37,
+      "dpo_trained": true,
+      "coh_trained": true
+    }
+  },
+  "champion": "v10_sm_hq",
+  "total_min": 96.15
+}
