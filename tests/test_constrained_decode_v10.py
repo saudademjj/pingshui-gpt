@@ -33,9 +33,17 @@ class _UniformModel:
         return self
 
 
+def _resolve_tok_v9() -> str:
+    for rel in (("checkpoints", "tokenizer_v9.json"), ("data", "v9", "tokenizer_v9.json")):
+        p = os.path.join(BASE, *rel)
+        if os.path.exists(p):
+            return p
+    return os.path.join(BASE, "checkpoints", "tokenizer_v9.json")
+
+
 class TestFirstLineConstraint(unittest.TestCase):
     def setUp(self):
-        self.tok = CharTokenizer.load(os.path.join(BASE, "data", "v9", "tokenizer_v9.json"))
+        self.tok = CharTokenizer.load(_resolve_tok_v9())
         self.ps = PingshuiTable.load(os.path.join(BASE, "data", "v9", "pingshui_table.json"))
         self.masks = VocabMasks.build(self.tok, self.ps, device="cpu")
 
@@ -59,7 +67,7 @@ class TestFirstLineConstraint(unittest.TestCase):
 
 class TestConstrainedGenerateStub(unittest.TestCase):
     def setUp(self):
-        self.tok = CharTokenizer.load(os.path.join(BASE, "data", "v9", "tokenizer_v9.json"))
+        self.tok = CharTokenizer.load(_resolve_tok_v9())
         self.ps = PingshuiTable.load(os.path.join(BASE, "data", "v9", "pingshui_table.json"))
         self.masks = VocabMasks.build(self.tok, self.ps, device="cpu")
         self.model = _UniformModel(self.tok.vocab_size)
