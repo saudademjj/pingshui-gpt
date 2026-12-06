@@ -411,6 +411,92 @@ def build_benchmark(lang: str, mode: str) -> str:
     return c.render()
 
 
+# =============================================================================
+# Chart 4: GitHub Social Preview (1280 x 640, pure-code minimalist rough SVG)
+# =============================================================================
+def build_social_preview() -> str:
+    t = THEMES["light"]
+    W, H = 1280, 640
+    c = RoughCanvas(W, H, bg=t["bg"], seed=404)
+
+    # Outer subtle hairline frame (4px grid)
+    c.rough_rect(24, 24, W - 48, H - 48, stroke=t["grid"], fill="none", sw=1.4, roughness=0.7, r=16)
+
+    # Left column: Title, crisp technical line, 3 key numbers (no slogan, no nested cards)
+    lx = 88
+    c.text(lx, 176, "Pingshui-GPT", fill=t["ink"], size=56, weight=700)
+    c.text(lx, 232, "29.4M character-level Chinese poetry GPT", fill=t["muted"], size=22, weight=400)
+    c.text(lx, 268, "RoPE · RMSNorm · SwiGLU · QK-Norm · Pingshui Decode", fill=t["muted"], size=18, weight=400)
+
+    # Divider stroke
+    c.rough_line(lx, 320, lx + 480, 320, stroke=t["grid"], sw=1.6, roughness=0.7, double=False)
+
+    # 3 metric columns (flat, pure typography + spacing)
+    metrics = [
+        ("29.4M", "Parameters"),
+        ("320,756", "Training Poems"),
+        ("100%", "Strict Prosody"),
+    ]
+    for i, (num, label) in enumerate(metrics):
+        mx = lx + i * 172
+        c.text(mx, 396, num, fill=t["accent"] if i == 2 else t["ink"], size=34, weight=700)
+        c.text(mx, 428, label, fill=t["muted"], size=15, weight=400)
+
+    # Minimal bottom-left repo path
+    c.text(lx, 548, "github.com/saudademjj/pingshui-gpt", fill=t["muted"], size=16, weight=500)
+
+    # Right column: Compact Star-History style rough scaling plot (real v9/v10 numbers)
+    px0, py0 = 688, 148
+    pw, ph = 496, 336
+    px1, py1 = px0 + pw, py0 + ph
+
+    x_min, x_max = 0.0, 50.0
+    y_min, y_max = 3.58, 3.84
+
+    def sx(v: float) -> float:
+        return px0 + (v - x_min) / (x_max - x_min) * pw
+
+    def sy(v: float) -> float:
+        return py1 - (v - y_min) / (y_max - y_min) * ph
+
+    c.text(px0, py0 - 20, "Validation Loss vs. Parameters", fill=t["ink"], size=18, weight=700)
+
+    for yv in (3.60, 3.65, 3.70, 3.75, 3.80):
+        yy = sy(yv)
+        c.rough_line(px0, yy, px1, yy, stroke=t["grid"], sw=1.1, roughness=0.5, double=False)
+        c.text(px0 - 12, yy + 5, f"{yv:.2f}", fill=t["muted"], size=13, anchor="end")
+
+    for xv in (0, 10, 20, 30, 40, 50):
+        xx = sx(xv)
+        c.rough_line(xx, py1, xx, py1 + 6, stroke=t["axis"], sw=1.5, roughness=0.4, double=False)
+        c.text(xx, py1 + 28, f"{xv}M", fill=t["muted"], size=13, anchor="middle")
+
+    c.rough_line(px0, py0, px0, py1, stroke=t["axis"], sw=2.2, roughness=1.0)
+    c.rough_line(px0, py1, px1, py1, stroke=t["axis"], sw=2.2, roughness=1.0)
+
+    # v9 curve
+    v9_pts = [(sx(5.65), sy(3.7590)), (sx(7.90), sy(3.8003)), (sx(14.30), sy(3.8001))]
+    c.rough_polyline(v9_pts, stroke=t["neutral_stroke"], sw=2.6, roughness=1.1, dash="7 5")
+    for cx, cy in v9_pts:
+        c.rough_circle(cx, cy, 5.5, stroke=t["neutral_stroke"], fill=t["bg"], sw=2.0)
+    c.text(sx(14.30) + 12, sy(3.8001) + 4, "v9 · 4.07M chars", fill=t["muted"], size=13, weight=500)
+
+    # v10 curve
+    v10_pts = [(sx(18.45), sy(3.7003)), (sx(29.39), sy(3.6699)), (sx(46.06), sy(3.6767))]
+    c.rough_polyline(v10_pts, stroke=t["accent"], sw=3.0, roughness=1.1)
+    for idx, (cx, cy) in enumerate(v10_pts):
+        is_best = idx == 1
+        c.rough_circle(cx, cy, 7.0 if is_best else 5.5, stroke=t["accent"], fill=t["accent"] if is_best else t["bg"], sw=2.2)
+
+    hq_x, hq_y = sx(29.39), sy(3.6162)
+    c.rough_line(sx(29.39), sy(3.6699) + 8, hq_x, hq_y - 8, stroke=t["accent"], sw=2.0, dash="4 4", double=False)
+    c.rough_circle(hq_x, hq_y, 7.0, stroke=t["accent"], fill=t["accent"], sw=2.2)
+    c.text(sx(29.39) + 14, sy(3.6699) - 14, "v10_sm · PPL 39.25", fill=t["accent"], size=14, weight=700)
+    c.text(hq_x + 14, hq_y + 5, "v10_sm_hq · PPL 37.20", fill=t["accent"], size=14, weight=700)
+
+    return c.render()
+
+
 def main() -> None:
     builders = {
         "architecture": build_architecture,
@@ -424,6 +510,12 @@ def main() -> None:
                 path = OUT / f"{name}{suffix}-{mode}.svg"
                 path.write_text(fn(lang, mode), encoding="utf-8")
                 print(f"[ok] {path.relative_to(ROOT)}")
+
+    assets_dir = ROOT / "docs" / "assets"
+    assets_dir.mkdir(parents=True, exist_ok=True)
+    sp_svg = assets_dir / "social-preview.svg"
+    sp_svg.write_text(build_social_preview(), encoding="utf-8")
+    print(f"[ok] {sp_svg.relative_to(ROOT)}")
 
 
 if __name__ == "__main__":
