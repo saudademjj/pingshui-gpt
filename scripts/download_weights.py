@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Download pre-trained Pingshui-GPT checkpoints from GitHub Releases.
+"""Download pre-trained Pingshui-GPT checkpoints from GitHub Releases or Hugging Face Hub.
 
 Usage:
-    python scripts/download_weights.py              # Download champion v10_sm_hq.pt (~115 MB)
-    python scripts/download_weights.py --all        # Download v10_sm_hq, v10_sm_dpo, and v9
-    python scripts/download_weights.py --model v9   # Download a specific checkpoint
+    python scripts/download_weights.py                  # Default: GitHub Releases (v10_sm_hq.pt)
+    python scripts/download_weights.py --source hf      # Download from Hugging Face Hub
+    python scripts/download_weights.py --all            # Download v10_sm_hq, v10_sm_dpo, and v9
+    python scripts/download_weights.py --model v9       # Download a specific checkpoint
     python scripts/download_weights.py --mirror https://gh-proxy.com/  # Optional proxy prefix
 """
 from __future__ import annotations
@@ -18,7 +19,8 @@ from pathlib import Path
 
 REPO = "saudademjj/pingshui-gpt"
 RELEASE_TAG = "v10.0"
-BASE_URL = f"https://github.com/{REPO}/releases/download/{RELEASE_TAG}"
+GITHUB_BASE_URL = f"https://github.com/{REPO}/releases/download/{RELEASE_TAG}"
+HF_REPO = "lixdj/pingshui-gpt"
 
 MODELS: dict[str, dict[str, str]] = {
     "v10_sm_hq": {
@@ -47,7 +49,13 @@ def sha256_file(path: Path) -> str:
     return h.hexdigest()
 
 
-def download_one(key: str, out_dir: Path, mirror: str = "", force: bool = False) -> None:
+def download_one(
+    key: str,
+    out_dir: Path,
+    source: str = "github",
+    mirror: str = "",
+    force: bool = False,
+) -> None:
     meta = MODELS[key]
     filename = meta["filename"]
     expected = meta["sha256"]
@@ -61,9 +69,13 @@ def download_one(key: str, out_dir: Path, mirror: str = "", force: bool = False)
             return
         print(f"[warn] {dst} checksum mismatch; re-downloading...")
 
-    url = f"{BASE_URL}/{filename}"
-    if mirror:
-        url = mirror.rstrip("/") + "/" + url
+    if source == "hf":
+        hf_endpoint = os.environ.get("HF_ENDPOINT", "https://huggingface.co").rstrip("/")
+        url = f"{hf_endpoint}/{HF_REPO}/resolve/main/{filename}"
+    else:
+        url = f"{GITHUB_BASE_URL}/{filename}"
+        if mirror:
+            url = mirror.rstrip("/") + "/" + url
 
     print(f"[download] {key} ({meta['desc']})")
     print(f"           {url}")
@@ -109,6 +121,12 @@ def main() -> None:
         help="Checkpoint to download (default: v10_sm_hq)",
     )
     ap.add_argument("--all", action="store_true", help="Download all checkpoints")
+    ap.add_argument(
+        "--source",
+        choices=["github", "hf"],
+        default="github",
+        help="Download source: github (Releases) or hf (Hugging Face Hub, respects HF_ENDPOINT)",
+    )
     ap.add_argument("--out-dir", default="checkpoints", help="Target directory")
     ap.add_argument(
         "--mirror",
@@ -121,7 +139,7 @@ def main() -> None:
     out_dir = Path(args.out_dir)
     keys = list(MODELS.keys()) if args.all else [args.model]
     for k in keys:
-        download_one(k, out_dir, mirror=args.mirror, force=args.force)
+        download_one(k, out_dir, source=args.source, mirror=args.mirror, force=args.force)
 
 
 if __name__ == "__main__":

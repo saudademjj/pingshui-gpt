@@ -5,7 +5,8 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/saudademjj/pingshui-gpt/releases"><img src="https://img.shields.io/github/v/release/saudademjj/pingshui-gpt?label=Weights" alt="Release"></a>
+  <a href="https://github.com/saudademjj/pingshui-gpt/releases"><img src="https://img.shields.io/github/v/release/saudademjj/pingshui-gpt?label=GitHub%20Release" alt="Release"></a>
+  <a href="https://huggingface.co/lixdj/pingshui-gpt"><img src="https://img.shields.io/badge/Hugging%20Face-lixdj%2Fpingshui--gpt-yellow?logo=huggingface" alt="Hugging Face"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-green.svg" alt="License"></a>
   <img src="https://img.shields.io/badge/PyTorch-2.0%2B-ee4c2c.svg" alt="PyTorch">
   <img src="https://img.shields.io/badge/Params-29.4M-blue.svg" alt="Params">
@@ -52,17 +53,20 @@ pip install -r requirements.txt
 
 ### 2. 下载预训练权重
 
-仓库已自带词表（`checkpoints/tokenizer_v10.json`）、平水韵静态表（`data/v9/pingshui_table.json`）与同义场词典。运行脚本从 GitHub Releases 自动下载并校验 SHA256：
+仓库已自带词表（`checkpoints/tokenizer_v10.json`）、平水韵静态表（`data/v9/pingshui_table.json`）与同义场词典。权重同时托管在 **GitHub Releases** 与 **Hugging Face Hub（[lixdj/pingshui-gpt](https://huggingface.co/lixdj/pingshui-gpt)）**，运行脚本自动下载并校验 SHA256：
 
 ```bash
-# 默认下载冠军模型 v10_sm_hq.pt (~115 MB)
+# 默认从 GitHub Releases 下载冠军模型 v10_sm_hq.pt (~115 MB)
 python scripts/download_weights.py
+
+# 或从 Hugging Face Hub 下载（国内可加 HF_ENDPOINT=https://hf-mirror.com）
+python scripts/download_weights.py --source hf
 
 # 如需全部权重（v10_sm_hq + v10_sm_dpo + v9）
 python scripts/download_weights.py --all
 ```
 
-> 若网络较慢，可传入镜像前缀：`python scripts/download_weights.py --mirror https://gh-proxy.com/`（或设置环境变量 `GITHUB_PROXY`）。
+> GitHub 源若较慢，可传入镜像前缀：`python scripts/download_weights.py --mirror https://gh-proxy.com/`（或设置 `GITHUB_PROXY`）；Hugging Face 源支持 `HF_ENDPOINT=https://hf-mirror.com`。
 
 ### 3. 写诗（CLI & Web UI）
 
@@ -120,7 +124,7 @@ python src/server.py --host 0.0.0.0 --port 8088
 
 ---
 
-## 可用权重（GitHub Releases `v10.0`）
+## 可用权重（[GitHub Releases `v10.0`](https://github.com/saudademjj/pingshui-gpt/releases/tag/v10.0) / [Hugging Face Hub](https://huggingface.co/lixdj/pingshui-gpt)）
 
 | 权重文件 | 参数量 | 架构要点 | 说明 |
 | --- | ---: | --- | --- |
