@@ -167,8 +167,8 @@ class CoherenceRanker:
 #   全部可解释、零训练；资产（同义场词典 / 雅词 n-gram）由数据导出。
 # ============================================================================
 
-def _load_json(path: str) -> Optional[dict]:
-    if path and os.path.exists(path):
+def _load_json(path: Optional[str]) -> Optional[dict]:
+    if path and os.path.isfile(path):
         with open(path, encoding="utf-8") as f:
             return json.load(f)
     return None
