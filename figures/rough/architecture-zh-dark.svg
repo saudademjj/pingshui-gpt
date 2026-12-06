@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 296" width="960" height="296">
+  <rect width="100%" height="100%" fill="#0D1117" rx="12" ry="12"/>
+  <text x="48.0" y="52.0" fill="#F0F0F0" font-family="'Geist', -apple-system, BlinkMacSystemFont, 'Inter', 'PingFang SC', 'Hiragino Sans GB', sans-serif" font-size="18" font-weight="700" text-anchor="start" dominant-baseline="alphabetic">Pingshui-GPT v10 架构</text>
+  <rect x="46.0" y="88.0" width="196.0" height="160.0" rx="12.0" ry="12.0" fill="#161B22" stroke="none"/>
+  <rect x="46.1" y="87.6" width="196.6" height="160.5" rx="12.0" ry="12.0" fill="none" stroke="#F0F0F0" stroke-width="1.60" stroke-opacity="1.00"/>
+  <rect x="45.9" y="88.3" width="195.4" height="159.4" rx="12.0" ry="12.0" fill="none" stroke="#F0F0F0" stroke-width="1.28" stroke-opacity="0.52"/>
+  <text x="62.0" y="120.0" fill="#F0F0F0" font-family="'Geist', -apple-system, BlinkMacSystemFont, 'Inter', 'PingFang SC', 'Hiragino Sans GB', sans-serif" font-size="15" font-weight="700" text-anchor="start" dominant-baseline="alphabetic">条件前缀</text>
+  <text x="62.0" y="156.0" fill="#8B949E" font-family="'Geist', -apple-system, BlinkMacSystemFont, 'Inter', 'PingFang SC', 'Hiragino Sans GB', sans-serif" font-size="12" font-weight="400" text-anchor="start" dominant-baseline="alphabetic">[FMT] 五绝 / 七绝 / 五律 / 七律</text>
+  <text x="62.0" y="184.0" fill="#8B949E" font-family="'Geist', -apple-system, BlinkMacSystemFont, 'Inter', 'PingFang SC', 'Hiragino Sans GB', sans-serif" font-size="12" font-weight="400" text-anchor="start" dominant-baseline="alphabetic">[TONE] 平仄四谱</text>
+  <text x="62.0" y="212.0" fill="#8B949E" font-family="'Geist', -apple-system, BlinkMacSystemFont, 'Inter', 'PingFang SC', 'Hiragino Sans GB', sans-serif" font-size="12" font-weight="400" text-anchor="start" dominant-baseline="alphabetic">[TITLE] 诗题 · [CIPAI] 词牌</text>
+  <path d="M 245.9 168.1 C 251.5 167.7, 257.5 168.6, 263.8 168.3" fill="none" stroke="#F0F0F0" stroke-width="1.80" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="1.00"/>
+  <path d="M 245.9 168.0 C 252.1 167.7, 258.1 167.8, 263.9 168.1" fill="none" stroke="#F0F0F0" stroke-width="1.53" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.62"/>
+  <path d="M 263.9 168.1 C 261.7 169.5, 259.0 171.0, 256.8 172.4" fill="none" stroke="#F0F0F0" stroke-width="1.80" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="1.00"/>
+  <path d="M 264.0 168.0 C 261.4 166.4, 258.6 165.2, 256.6 163.6" fill="none" stroke="#F0F0F0" stroke-width="1.80" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="1.00"/>
+  <rect x="270.0" y="88.0" width="196.0" height="160.0" rx="12.0" ry="12.0" fill="#163354" stroke="none"/>
+  <rect x="269.4" y="88.1" width="195.6" height="159.4" rx="12.0" ry="12.0" fill="none" stroke="#3B9EFF" stroke-width="2.00" stroke-opacity="1.00"/>
+  <rect x="269.4" y="87.1" width="195.3" height="160.4" rx="12.0" ry="12.0" fill="none" stroke="#3B9EFF" stroke-width="1.60" stroke-opacity="0.52"/>
+  <text x="286.0" y="120.0" fill="#3B9EFF" font-family="'Geist', -apple-system, BlinkMacSystemFont, 'Inter', 'PingFang SC', 'Hiragino Sans GB', sans-serif" font-size="15" font-weight="700" text-anchor="start" dominant-baseline="alphabetic">MiniGPT  29.4M</text>
+  <text x="286.0" y="156.0" fill="#8B949E" font-family="'Geist', -apple-system, BlinkMacSystemFont, 'Inter', 'PingFang SC', 'Hiragino Sans GB', sans-serif" font-size="12" font-weight="400" text-anchor="start" dominant-baseline="alphabetic">10层 · 8头 · 448维 · ctx 256</text>
+  <text x="286.0" y="184.0" fill="#8B949E" font-family="'Geist', -apple-system, BlinkMacSystemFont, 'Inter', 'PingFang SC', 'Hiragino Sans GB', sans-serif" font-size="12" font-weight="400" text-anchor="start" dominant-baseline="alphabetic">RoPE · RMSNorm · SwiGLU</text>
+  <text x="286.0" y="212.0" fill="#8B949E" font-family="'Geist', -apple-system, BlinkMacSystemFont, 'Inter', 'PingFang SC', 'Hiragino Sans GB', sans-serif" font-size="12" font-weight="400" text-anchor="start" dominant-baseline="alphabetic">QK-Norm · 格律辅助头</text>
+  <path d="M 470.1 167.9 C 476.4 168.5, 482.1 168.5, 488.1 168.0" fill="none" stroke="#F0F0F0" stroke-width="1.80" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="1.00"/>
+  <path d="M 470.1 168.1 C 475.8 167.8, 482.6 168.3, 487.8 167.8" fill="none" stroke="#F0F0F0" stroke-width="1.53" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.62"/>
+  <path d="M 488.1 167.9 C 485.7 169.7, 482.9 170.8, 480.8 172.5" fill="none" stroke="#F0F0F0" stroke-width="1.80" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="1.00"/>
+  <path d="M 488.1 168.1 C 485.8 166.3, 483.5 165.3, 480.8 163.6" fill="none" stroke="#F0F0F0" stroke-width="1.80" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="1.00"/>
+  <rect x="494.0" y="88.0" width="196.0" height="160.0" rx="12.0" ry="12.0" fill="#161B22" stroke="none"/>
+  <rect x="493.8" y="87.5" width="196.1" height="160.2" rx="12.0" ry="12.0" fill="none" stroke="#F0F0F0" stroke-width="1.60" stroke-opacity="1.00"/>
+  <rect x="493.7" y="87.1" width="195.6" height="160.6" rx="12.0" ry="12.0" fill="none" stroke="#F0F0F0" stroke-width="1.28" stroke-opacity="0.52"/>
+  <text x="510.0" y="120.0" fill="#F0F0F0" font-family="'Geist', -apple-system, BlinkMacSystemFont, 'Inter', 'PingFang SC', 'Hiragino Sans GB', sans-serif" font-size="15" font-weight="700" text-anchor="start" dominant-baseline="alphabetic">平水韵约束解码</text>
+  <text x="510.0" y="156.0" fill="#8B949E" font-family="'Geist', -apple-system, BlinkMacSystemFont, 'Inter', 'PingFang SC', 'Hiragino Sans GB', sans-serif" font-size="12" font-weight="400" text-anchor="start" dominant-baseline="alphabetic">8,079 字静态平水韵表</text>
+  <text x="510.0" y="184.0" fill="#8B949E" font-family="'Geist', -apple-system, BlinkMacSystemFont, 'Inter', 'PingFang SC', 'Hiragino Sans GB', sans-serif" font-size="12" font-weight="400" text-anchor="start" dominant-baseline="alphabetic">首句韵部预定 + 交集锁韵</text>
+  <text x="510.0" y="212.0" fill="#8B949E" font-family="'Geist', -apple-system, BlinkMacSystemFont, 'Inter', 'PingFang SC', 'Hiragino Sans GB', sans-serif" font-size="12" font-weight="400" text-anchor="start" dominant-baseline="alphabetic">多音字候选集 + 阶梯兜底</text>
+  <path d="M 693.8 168.3 C 699.5 168.8, 706.6 167.7, 711.9 167.8" fill="none" stroke="#F0F0F0" stroke-width="1.80" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="1.00"/>
+  <path d="M 693.8 168.1 C 700.4 168.3, 706.3 168.0, 712.2 167.8" fill="none" stroke="#F0F0F0" stroke-width="1.53" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.62"/>
+  <path d="M 712.1 167.9 C 709.5 169.5, 706.9 171.3, 704.7 172.4" fill="none" stroke="#F0F0F0" stroke-width="1.80" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="1.00"/>
+  <path d="M 711.9 168.0 C 709.1 166.3, 706.8 164.8, 704.8 163.6" fill="none" stroke="#F0F0F0" stroke-width="1.80" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="1.00"/>
+  <rect x="718.0" y="88.0" width="196.0" height="160.0" rx="12.0" ry="12.0" fill="#161B22" stroke="none"/>
+  <rect x="717.5" y="87.8" width="195.8" height="159.9" rx="12.0" ry="12.0" fill="none" stroke="#F0F0F0" stroke-width="1.60" stroke-opacity="1.00"/>
+  <rect x="718.3" y="88.3" width="196.4" height="159.7" rx="12.0" ry="12.0" fill="none" stroke="#F0F0F0" stroke-width="1.28" stroke-opacity="0.52"/>
+  <text x="734.0" y="120.0" fill="#F0F0F0" font-family="'Geist', -apple-system, BlinkMacSystemFont, 'Inter', 'PingFang SC', 'Hiragino Sans GB', sans-serif" font-size="15" font-weight="700" text-anchor="start" dominant-baseline="alphabetic">多维重排序</text>
+  <text x="734.0" y="156.0" fill="#8B949E" font-family="'Geist', -apple-system, BlinkMacSystemFont, 'Inter', 'PingFang SC', 'Hiragino Sans GB', sans-serif" font-size="12" font-weight="400" text-anchor="start" dominant-baseline="alphabetic">昼夜 / 晴雨 / 季节一致</text>
+  <text x="734.0" y="184.0" fill="#8B949E" font-family="'Geist', -apple-system, BlinkMacSystemFont, 'Inter', 'PingFang SC', 'Hiragino Sans GB', sans-serif" font-size="12" font-weight="400" text-anchor="start" dominant-baseline="alphabetic">31 语义场合掌检测</text>
+  <text x="734.0" y="212.0" fill="#8B949E" font-family="'Geist', -apple-system, BlinkMacSystemFont, 'Inter', 'PingFang SC', 'Hiragino Sans GB', sans-serif" font-size="12" font-weight="400" text-anchor="start" dominant-baseline="alphabetic">雅俗 OOD · 起承转合</text>
+</svg>
