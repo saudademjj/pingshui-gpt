@@ -134,6 +134,7 @@ python scripts/render_rough_charts.py
 
 ## 文档
 
+- [docs/V11_PLAN.md](docs/V11_PLAN.md)：v11 MI300X 192GB 升级计划（句中平仄、词牌谱、70B 裁判万级对齐与 GRPO）
 - [docs/V10_PLAN.md](docs/V10_PLAN.md)：v10 六主线工程计划
 - [docs/V10_PROGRESS.md](docs/V10_PROGRESS.md)：训练记录、显存方案与耗时校准
 - [docs/V9_PLAN.md](docs/V9_PLAN.md) 与 [docs/V9_PROGRESS.md](docs/V9_PROGRESS.md)：平水韵校准与约束解码 v1

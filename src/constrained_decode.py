@@ -239,6 +239,7 @@ def constrained_generate(
     repetition_window: int = 32,
     max_new_tokens: int = 160,
     enforce_line_length: bool = True,
+    enforce_inner_tone: bool = False,
     device: str = "cpu",
     stats: Optional[ConstraintStats] = None,
 ) -> tuple[str, ConstraintStats]:
@@ -350,14 +351,30 @@ def constrained_generate(
                 logits = _mask_logits_to(logits, masks.punct_ids)
                 stats.forced_punct += 1
         elif enforce_line_length:
-            # 句中 -> 强制汉字（不与本句重字），杜绝过早断句/重字（纯 GPU 掩码，零 tolist 往返）
-            logits = _mask_logits_to(logits, masks.hanzi_ids)
+            # 句中 -> 强制汉字（可选开启 v11 句中 2/4/6 平仄与防三平调约束），不与本句重字
+            pool = masks.hanzi_ids
+            if enforce_inner_tone and tone_pattern in (1, 2, 3, 4):
+                from prosody_inner import expected_inner_level, line_template
+                req = expected_inner_level(cpp, tone_pattern, state.line_idx, state.hanzi_in_line)
+                # 若本句正格以「平平」收尾（如 仄仄仄平平），倒数第 3 字须为仄以杜绝三平调
+                if req is None and state.hanzi_in_line == cpp - 3:
+                    tmpl = line_template(cpp, tone_pattern, state.line_idx)
+                    if tmpl is not None and tmpl.endswith("平平"):
+                        req = "仄"
+                if req == "平" and masks.ping_ids.numel() > 0:
+                    pool = masks.ping_ids
+                elif req == "仄" and masks.ze_ids.numel() > 0:
+                    pool = masks.ze_ids
+            logits = _mask_logits_to(logits, pool)
             forbid = state.cur_line_chars
-            if forbid and len(forbid) < masks.hanzi_ids.numel():
+            if forbid and len(forbid) < pool.numel():
                 for ch in forbid:
                     cid = tokenizer.stoi.get(ch)
                     if cid is not None:
                         logits[cid] = NEG_INF
+            if not torch.isfinite(logits).any():
+                logits = _mask_logits_to(logits, masks.hanzi_ids)
+                stats.relaxed_level += 1
             stats.forced_hanzi += 1
 
         # 未写完目标句数前禁止采样 EOS，避免 KV-Cache 步进错位

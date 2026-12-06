@@ -134,6 +134,7 @@ python scripts/render_rough_charts.py
 
 ## Documentation
 
+- [docs/V11_PLAN.md](docs/V11_PLAN.md): v11 MI300X 192GB plan (inner-line prosody, cipai specs, 70B judge pairs, GRPO)
 - [docs/V10_PLAN.md](docs/V10_PLAN.md): v10 six-track engineering plan
 - [docs/V10_PROGRESS.md](docs/V10_PROGRESS.md): training log, memory profile, and throughput notes
 - [docs/V9_PLAN.md](docs/V9_PLAN.md) and [docs/V9_PROGRESS.md](docs/V9_PROGRESS.md): Pingshui rhyme calibration and constrained decoding v1
