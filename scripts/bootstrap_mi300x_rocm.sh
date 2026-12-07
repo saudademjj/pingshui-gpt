@@ -12,7 +12,7 @@ python -m pip install --upgrade pip
 
 echo "[v11-rocm] Installing PyTorch for ROCm ($ROCM_INDEX)"
 pip install --index-url "$ROCM_INDEX" torch
-pip install "numpy>=1.24.0" "fastapi>=0.110.0" "uvicorn[standard]>=0.27.0" "pydantic>=2.0.0" "zhconv>=1.4.3"
+pip install "numpy>=1.24.0" "fastapi>=0.110.0" "uvicorn[standard]>=0.27.0" "pydantic>=2.0.0" "OpenCC>=1.1.9"
 
 python - <<'EOF'
 import torch

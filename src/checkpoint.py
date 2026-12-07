@@ -8,6 +8,7 @@ under `__metadata__`.
 from __future__ import annotations
 
 import json
+import os
 import struct
 from pathlib import Path
 from typing import Any
@@ -105,8 +106,13 @@ def save_safetensors(
             f.write(ch)
 
 
-def load_checkpoint(path: str | Path, device: str = "cpu") -> dict[str, Any]:
-    """Load a Pingshui-GPT checkpoint (`.safetensors` preferred, `.pt` supported)."""
+def load_checkpoint(
+    path: str | Path,
+    device: str = "cpu",
+    *,
+    allow_unsafe_pickle: bool | None = None,
+) -> dict[str, Any]:
+    """Load a Pingshui-GPT checkpoint (`.safetensors` preferred; `.pt` uses `weights_only=True` by default)."""
     p = Path(path)
     if p.suffix == ".safetensors":
         state, meta = load_safetensors(p, device=device)
@@ -131,5 +137,18 @@ def load_checkpoint(path: str | Path, device: str = "cpu") -> dict[str, Any]:
             ckpt["variant"] = meta["variant"]
         return ckpt
 
-    # Legacy PyTorch checkpoint fallback
-    return torch.load(str(p), map_location=device, weights_only=False)
+    # Legacy PyTorch checkpoint fallback: prefer safe weights_only=True first.
+    if allow_unsafe_pickle is None:
+        allow_unsafe_pickle = os.environ.get("PINGSHUI_ALLOW_UNSAFE_PICKLE", "").strip().lower() in (
+            "1", "true", "yes",
+        )
+    try:
+        return torch.load(str(p), map_location=device, weights_only=True)
+    except Exception as exc:
+        if not allow_unsafe_pickle:
+            raise RuntimeError(
+                f"Refusing unsafe pickle deserialization for legacy checkpoint {p}. "
+                "Convert it to `.safetensors` via `scripts/convert_to_safetensors.py` "
+                "or set PINGSHUI_ALLOW_UNSAFE_PICKLE=1 if you fully trust this file."
+            ) from exc
+        return torch.load(str(p), map_location=device, weights_only=False)

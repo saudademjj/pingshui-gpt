@@ -50,7 +50,11 @@ PRESETS: dict[str, dict] = {
 
 @torch.no_grad()
 def zeropower_via_newtonschulz5(G: torch.Tensor, steps: int = 5) -> torch.Tensor:
-    """Keller Jordan 5-step quintic Newton-Schulz orthogonalization in bf16."""
+    """5-step quintic Newton-Schulz orthogonalization in bf16.
+
+    Adapted from KellerJordan/Muon (MIT License, Copyright (c) 2024 Keller Jordan;
+    https://github.com/KellerJordan/Muon). See THIRD_PARTY_NOTICES.md.
+    """
     assert G.ndim == 2
     a, b, c = (3.4445, -4.7750, 2.0315)
     X = G.bfloat16()

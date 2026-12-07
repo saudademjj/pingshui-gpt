@@ -29,7 +29,7 @@
 | --- | ---: | ---: | --- |
 | **Stage 0** 数据与 OOD 资产自检 | 0 GB | ~2–5 min（仅首次） | 自动构建 `data/v10/poems.jsonl` 与 `diction_ngram.json`，防止新机静默退化 |
 | **Stage 1 (`sample`)** 4,000 题 × (6 大 Batch 自由 + 2 约束) | ~6 GB | ~15–25 min | 75% 候选走批量前向加速并产生真实负样本；含 15% 宋词词牌 |
-| **Stage 2 (`judge`)** 32B/70B vLLM 独占打分 | ~64 GB (`Qwen3-32B`) / ~148 GB (`Qwen2.5-72B`) | ~30–90 min | 推荐 **`Qwen3-32B`**（快 2.5×，中文古诗语感强）或 `Qwen2.5-72B-Instruct`，JSON Schema 强约束；打完分停掉 vLLM 释放 192GB |
+| **Stage 2 (`judge`)** 32B/70B vLLM 独占打分 | ~64 GB (`Qwen3-32B`) / ~148 GB (`Qwen2.5-72B`) | ~30–90 min | 推荐 Apache-2.0 的 **`Qwen3-32B`**（快 2.5×，中文古诗语感强）；若选用 `Qwen2.5-72B-Instruct`（Qwen License Agreement），下游文档须按 §5.b 标注 `"Improved using Qwen"`；打完分停掉 vLLM 释放 192GB |
 | **Stage 3 (`dpo`)** 万级 DPO（2,000 iters × batch 16） | ~10 GB | ~15–20 min | `policy.eval()` 关 dropout + `[TONE]`/`[CIPAI]` 完整前缀 + bf16，输出 `v11_sm_dpo.safetensors` |
 | **Stage 4 (`grpo`)** 多步 GRPO（300 steps × 8 题 × G=8，mu=2） | ~16 GB | ~35–55 min | 关 dropout + 真多步 PPO Clip + 组内防重复折叠惩罚 + 15% 宋词，输出 `v11_sm_grpo.safetensors` |
 | **Stage 5 (`eval`)** 三模型同台严口径评测 | ~4 GB | ~5 min | `v10_sm_hq` vs `v11_sm_dpo` vs `v11_sm_grpo` 全链路 SafeTensors 对比 |

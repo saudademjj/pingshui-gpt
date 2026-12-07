@@ -1,6 +1,6 @@
 # Third-Party Notices
 
-This project includes or derives static tables from the following open-source datasets.
+This project includes, adapts, or interacts with the following third-party open-source software, datasets, fonts, and models.
 
 ## 1. charlesix59/chinese_word_rhyme
 
@@ -32,8 +32,49 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## 2. chinese-poetry/chinese-poetry
+## 2. KellerJordan/Muon
 
-- Usage: Public-domain classical Chinese poetry and Song Ci corpora downloaded on demand via `src/prepare_data_v10.py` (not redistributed in this repository).
-- Source: https://github.com/chinese-poetry/chinese-poetry
+- Files: `zeropower_via_newtonschulz5` in `src/train_v12_modern.py` (adapted 5-step quintic Newton-Schulz orthogonalization)
+- Source: https://github.com/KellerJordan/Muon
 - License: MIT License
+
+```text
+MIT License
+
+Copyright (c) 2024 Keller Jordan
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+## 3. chinese-poetry/chinese-poetry
+
+- Usage: Public-domain classical Chinese poetry and Song Ci corpora downloaded on demand via `src/prepare_data_v10.py` and `src/build_title_map.py` (not redistributed in this repository).
+- Source: https://github.com/chinese-poetry/chinese-poetry
+- License: MIT License (`Copyright (c) 2016 JackeyGao`)
+
+## 4. Optional Evaluation & Judge Models
+
+- **Evaluation baseline (`docs/qwen32b_showdown.json`)**: `Qwen/Qwen2.5-32B-Instruct` — Apache License 2.0.
+- **Default optional vLLM judge (`src/build_v11_pref_pairs.py`, `src/grpo_v11.py`, `scripts/run_v11_mi300x.sh`)**: `Qwen/Qwen3-32B` — Apache License 2.0.
+- **License note for alternative judge models**: If you configure an alternative non-Apache judge model (for example `Qwen/Qwen2.5-72B-Instruct`, licensed under the Qwen License Agreement), you must comply with its license terms (such as prominently displaying `"Improved using Qwen"` / `"Built with Qwen"` in downstream documentation per Section 5.b of the Qwen License Agreement).
+
+## 5. Data Processing & Frontend Assets
+
+- **OpenCC** (`src/prepare_data_v10.py`, `src/build_title_map.py`): Apache License 2.0 (https://github.com/BYVoid/OpenCC).
+- **Noto Serif SC** (`web/index.html`, loaded externally via Google Fonts): SIL Open Font License 1.1.

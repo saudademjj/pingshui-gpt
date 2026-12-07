@@ -32,6 +32,7 @@ BASE = os.path.dirname(_HERE)
 if _HERE not in sys.path:
     sys.path.insert(0, _HERE)
 
+from checkpoint import load_checkpoint
 from coherence_ranker import MultiDimRanker
 from config import ModelConfig
 from data_v10 import load_jsonl, build_label_streams, V10PoemRecord, make_record
@@ -80,7 +81,7 @@ def build_subset(args, pingshui, ranker):
 
 def finetune(args, hq, pingshui):
     tokenizer = CharTokenizer.load(os.path.join(BASE, args.tokenizer))
-    ck = torch.load(os.path.join(BASE, args.ckpt), map_location="cpu", weights_only=False)
+    ck = load_checkpoint(os.path.join(BASE, args.ckpt), device="cpu")
     mcfg = ModelConfig(**ck["model_config"]); mcfg.vocab_size = tokenizer.vocab_size
     device = "cuda" if torch.cuda.is_available() else ("mps" if torch.backends.mps.is_available() else "cpu")
     model = MiniGPT(mcfg).to(device)

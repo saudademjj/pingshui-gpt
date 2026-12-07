@@ -152,7 +152,7 @@ rerank 模式 合律 100%、出韵 0%、矛盾 0%（vs baseline 合律 87.5%、�
 - [x] 项目文档更新：新增「v9 格律可控探索」整节，更新标题/版本表/讨论/总结/参考，全套测试 128 通过。
 - [x] 部署：远端测试节点（`<private-server-ip>`）的 poetry-server 已替换为 v9 模型 + v9-aware server.py
       （标题槽 + 平仄谱 + 约束解码）。systemd env 指向 `mini_gpt_v9.pt`，已重启验证。
-      公网访问：**https://poetry.example.com** （/api/info 报 version=v9）。
+      公网访问：**https://poetry.example.com** （示例域名，/api/info 报 version=v9）。
 - [ ] （可选）外部模型盲评 + 三方数据核查。
 
 ## 9. 部署实况（`<private-server-ip>`）

@@ -286,15 +286,15 @@ def main() -> None:
         return s.strip()
     text = "\n".join(strip_annotations(l) for l in text.split("\n"))
 
-    # 繁简转换
+    # 繁简转换（Apache-2.0 OpenCC）
     try:
-        import zhconv
+        from opencc import OpenCC
         before = len(set(text))
-        text = zhconv.convert(text, "zh-cn")
+        text = OpenCC("t2s").convert(text)
         after = len(set(text))
         print(f"[step] 繁简转换: vocab {before} -> {after}")
     except ImportError:
-        print("[warn] 未安装 zhconv，跳过繁简转换。建议: pip install zhconv")
+        print("[warn] 未安装 OpenCC，跳过繁简转换。建议: pip install OpenCC")
 
     # 数据去重：按行去重，避免训练/验证集泄漏
     lines = [l for l in text.split("\n") if l.strip()]

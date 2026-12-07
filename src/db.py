@@ -88,22 +88,22 @@ class PoemDB:
 
     def set_favorite(self, poem_id: int, favorite: bool,
                      client_id: Optional[str] = None) -> bool:
-        sql = "UPDATE poems SET favorite=? WHERE id=?"
-        params: list[Any] = [1 if favorite else 0, poem_id]
-        if client_id:
-            sql += " AND client_id=?"
-            params.append(client_id)
+        cid = (client_id or "").strip()
+        if not cid:
+            return False
+        sql = "UPDATE poems SET favorite=? WHERE id=? AND client_id=?"
+        params: list[Any] = [1 if favorite else 0, poem_id, cid]
         with self._lock:
             cur = self._conn.execute(sql, params)
             self._conn.commit()
             return cur.rowcount > 0
 
     def delete_poem(self, poem_id: int, client_id: Optional[str] = None) -> bool:
-        sql = "DELETE FROM poems WHERE id=?"
-        params: list[Any] = [poem_id]
-        if client_id:
-            sql += " AND client_id=?"
-            params.append(client_id)
+        cid = (client_id or "").strip()
+        if not cid:
+            return False
+        sql = "DELETE FROM poems WHERE id=? AND client_id=?"
+        params: list[Any] = [poem_id, cid]
         with self._lock:
             cur = self._conn.execute(sql, params)
             self._conn.commit()

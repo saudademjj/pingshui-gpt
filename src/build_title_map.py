@@ -48,10 +48,16 @@ def _strip_annotations(s: str) -> str:
     return s.strip()
 
 
+_OPENCC = None
+
+
 def _to_simplified(s: str) -> str:
+    global _OPENCC
     try:
-        import zhconv
-        return zhconv.convert(s, "zh-cn")
+        if _OPENCC is None:
+            from opencc import OpenCC
+            _OPENCC = OpenCC("t2s")
+        return _OPENCC.convert(s)
     except ImportError:
         return s
 

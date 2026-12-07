@@ -473,7 +473,8 @@ if __name__ == "__main__":
 
     torch.manual_seed(args.seed)
     device = "mps" if torch.backends.mps.is_available() else "cpu"
-    ckpt = torch.load(args.ckpt, map_location=device, weights_only=False)
+    from checkpoint import load_checkpoint
+    ckpt = load_checkpoint(args.ckpt, device=device)
     from config import ModelConfig
     mcfg = ModelConfig(**ckpt["model_config"])
     model = MiniGPT(mcfg).to(device)

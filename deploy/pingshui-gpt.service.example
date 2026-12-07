@@ -6,10 +6,11 @@ After=network.target
 Type=simple
 User=YOUR_USER
 WorkingDirectory=/path/to/pingshui-gpt
-Environment=MODEL_CKPT=checkpoints/v10_sm_hq.pt
+Environment=MODEL_CKPT=checkpoints/v11_sm_grpo.safetensors
 Environment=TOKENIZER_PATH=checkpoints/tokenizer_v10.json
 Environment=PINGSHUI_PATH=data/v9/pingshui_table.json
 Environment=POEM_DB_PATH=/path/to/pingshui-gpt/data/poems.db
+Environment=TRUST_PROXY=1
 ExecStart=/path/to/pingshui-gpt/.venv/bin/python src/server.py --host 127.0.0.1 --port 8088
 Restart=on-failure
 RestartSec=5

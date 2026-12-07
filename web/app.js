@@ -67,10 +67,12 @@ $("orient-toggle").addEventListener("click", (e) => {
 });
 
 /* ---------- 模型信息 ---------- */
+let CURRENT_VERSION = "";
 async function loadInfo() {
   try {
     const r = await fetch("/api/info"); if (!r.ok) throw 0;
     const info = await r.json();
+    CURRENT_VERSION = info.version || "";
     const loss = (info.val_loss == null) ? "" : ` · loss ${info.val_loss}`;
     $("model-info").textContent = `${info.version} · ${info.params_M}M · ctx${info.block_size} · ${info.device}${loss}`;
   } catch (e) { $("model-info").textContent = "模型未就绪"; }
@@ -196,7 +198,11 @@ async function generate() {
     refreshStats();
   } catch (e) {
     out.classList.remove("loading"); out.classList.add("error", "is-empty");
-    out.innerHTML = `<p class="empty-hint" style="color:var(--seal)">${e.message}</p>`;
+    const errP = document.createElement("p");
+    errP.className = "empty-hint";
+    errP.style.color = "var(--seal)";
+    errP.textContent = e && e.message ? e.message : "生成失败";
+    out.replaceChildren(errP);
     hideSeal();
   } finally {
     btn.disabled = false; btn.querySelector("span").textContent = "挥毫";
@@ -334,7 +340,8 @@ function _drawPaper() {
   ctx.font = `300 25px ${serif}`;
   ctx.textAlign = "right"; ctx.textBaseline = "middle";
   ctx.save(); ctx.translate(W - 230, H - 104);
-  spacedRight(ctx, "诗成 · Mini-GPT v7", 6); ctx.restore();
+  const signLabel = CURRENT_VERSION ? `诗成 · Pingshui-GPT ${CURRENT_VERSION}` : "诗成 · Pingshui-GPT";
+  spacedRight(ctx, signLabel, 6); ctx.restore();
 
   // 钤印（圆形朱文印）
   drawSeal(ctx, W - 132, H - 138, 60, t);

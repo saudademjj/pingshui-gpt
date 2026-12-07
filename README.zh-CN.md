@@ -176,4 +176,4 @@ python scripts/render_rough_charts.py
 
 ## 协议与数据来源
 
-代码与模型权重采用 [MIT 协议](LICENSE)，第三方数据许可声明见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。训练语料来自开源项目 [chinese-poetry/chinese-poetry](https://github.com/chinese-poetry/chinese-poetry)（MIT，公有领域古籍文本）；平水韵表整理自公有领域韵书（见 [data/v9/raw/SOURCE.md](data/v9/raw/SOURCE.md) 与 [data/v10/SOURCE.md](data/v10/SOURCE.md)）。
+代码与模型权重采用 [MIT 协议](LICENSE)（由同一维护者 `saudademjj` 在 GitHub 与 Hugging Face Hub [`lixdj/pingshui-gpt`](https://huggingface.co/lixdj/pingshui-gpt) 同步维护），第三方代码、数据、裁判模型与字体许可声明见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。训练语料来自开源项目 [chinese-poetry/chinese-poetry](https://github.com/chinese-poetry/chinese-poetry)（MIT，公有领域古籍文本，本仓库不直接再分发原文）；平水韵表整理自公有领域韵书（`charlesix59/chinese_word_rhyme`，MIT，见 [data/v9/raw/SOURCE.md](data/v9/raw/SOURCE.md) 与 [data/v10/SOURCE.md](data/v10/SOURCE.md)）。默认可选裁判（`Qwen/Qwen3-32B`）与评测基线（`Qwen/Qwen2.5-32B-Instruct`）均为 Apache-2.0 协议。

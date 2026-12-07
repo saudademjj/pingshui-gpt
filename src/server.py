@@ -181,10 +181,12 @@ _PROMPT_OK = re.compile(r"^[\u3400-\u9fff\u3000-\u303f\uff00-\uffef，。！？�
 
 
 def _client_ip(request: Request) -> str:
-    """优先取反向代理透传的真实 IP（Caddy 默认带 X-Forwarded-For）。"""
-    xff = request.headers.get("x-forwarded-for")
-    if xff:
-        return xff.split(",")[0].strip()
+    """获取客户端 IP；仅在显式配置 TRUST_PROXY=1 时信任反向代理透传的 X-Forwarded-For。"""
+    trust_proxy = os.environ.get("TRUST_PROXY", "").strip().lower() in ("1", "true", "yes")
+    if trust_proxy:
+        xff = request.headers.get("x-forwarded-for")
+        if xff:
+            return xff.split(",")[0].strip()
     return request.client.host if request.client else "unknown"
 
 
@@ -233,13 +235,22 @@ class FavoriteRequest(BaseModel):
     client_id: Optional[str] = Field(None, max_length=64)
 
 
+def _cors_origins() -> list[str]:
+    raw = os.environ.get("CORS_ALLOW_ORIGINS", "").strip()
+    if not raw:
+        return []
+    return [o.strip() for o in raw.split(",") if o.strip()]
+
+
 app = FastAPI(title="Mini-GPT Poetry", version="v12")
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["*"],
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
+_ALLOWED_ORIGINS = _cors_origins()
+if _ALLOWED_ORIGINS:
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=_ALLOWED_ORIGINS,
+        allow_methods=["GET", "POST", "DELETE", "OPTIONS"],
+        allow_headers=["Content-Type"],
+    )
 
 
 def _default_ckpt_and_tok() -> tuple[str, str]:
@@ -505,7 +516,10 @@ def history_item(poem_id: int):
 
 @app.post("/api/history/{poem_id}/favorite")
 def favorite_poem(poem_id: int, req: FavoriteRequest):
-    ok = get_db().set_favorite(poem_id, req.favorite, client_id=req.client_id)
+    cid = (req.client_id or "").strip()
+    if not cid:
+        raise HTTPException(400, "缺少 client_id")
+    ok = get_db().set_favorite(poem_id, req.favorite, client_id=cid)
     if not ok:
         raise HTTPException(404, "记录不存在或无权限")
     return {"ok": True, "id": poem_id, "favorite": req.favorite}
@@ -513,7 +527,10 @@ def favorite_poem(poem_id: int, req: FavoriteRequest):
 
 @app.delete("/api/history/{poem_id}")
 def delete_poem(poem_id: int, client_id: Optional[str] = Query(None, max_length=64)):
-    ok = get_db().delete_poem(poem_id, client_id=client_id)
+    cid = (client_id or "").strip()
+    if not cid:
+        raise HTTPException(400, "缺少 client_id")
+    ok = get_db().delete_poem(poem_id, client_id=cid)
     if not ok:
         raise HTTPException(404, "记录不存在或无权限")
     return {"ok": True, "id": poem_id}

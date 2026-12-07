@@ -307,7 +307,11 @@ def query_llm_judge(
     cipai: str = "",
     timeout: float = 30.0,
 ) -> Optional[float]:
-    """调用本地 vLLM (Qwen3-32B / Qwen2.5-72B-Instruct) 打 1-10 诗学分并归一化到 [0, 1]。"""
+    """调用本地 vLLM 裁判打 1-10 诗学分并归一化到 [0, 1]。
+
+    默认推荐 Apache-2.0 许可的 `Qwen/Qwen3-32B`（或 `Qwen/Qwen2.5-32B-Instruct`）；
+    若选用受专属协议约束的模型（如 `Qwen2.5-72B-Instruct`），请遵守其输出再训练署名条款。
+    """
     genre = f"词牌《{cipai}》" if fmt == "ci" else fmt
     prompt = (
         f"你是古典诗词评审。请对下面这首以《{title}》为题的{genre}作品打一个 1 到 10 的综合分"

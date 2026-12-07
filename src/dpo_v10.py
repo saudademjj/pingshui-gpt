@@ -217,7 +217,7 @@ def _shuffle_lines(text):
 def coh_train(args):
     device = "cuda" if torch.cuda.is_available() else ("mps" if torch.backends.mps.is_available() else "cpu")
     tok = CharTokenizer.load(os.path.join(BASE, args.tokenizer))
-    ck = torch.load(os.path.join(BASE, args.ckpt), map_location=device, weights_only=False)
+    ck = load_checkpoint(os.path.join(BASE, args.ckpt), device=device)
     mcfg = ModelConfig(**ck["model_config"]); mcfg.vocab_size = tok.vocab_size
     mcfg.use_coherence_head = True
     model = MiniGPT(mcfg).to(device)
