@@ -68,10 +68,10 @@ SOFTWARE.
 - Source: https://github.com/chinese-poetry/chinese-poetry
 - License: MIT License (`Copyright (c) 2016 JackeyGao`)
 
-## 4. Optional Evaluation & Judge Models
+## 4. Evaluation & Judge Models
 
-- **Evaluation baseline (`docs/qwen32b_showdown.json`)**: `Qwen/Qwen2.5-32B-Instruct` — Apache License 2.0.
-- **Default optional vLLM judge (`src/build_v11_pref_pairs.py`, `src/grpo_v11.py`, `scripts/run_v11_mi300x.sh`)**: `Qwen/Qwen3-32B` — Apache License 2.0.
+- **Preference-pair judge & evaluation baseline (`docs/qwen32b_showdown.json`)**: `Qwen/Qwen2.5-32B-Instruct` — Apache License 2.0 (used for scoring v11/v12 preference pairs and unconstrained benchmark comparison; no model weights or code redistributed).
+- **Default configurable vLLM judge in scripts (`src/build_v11_pref_pairs.py`, `src/grpo_v11.py`, `scripts/run_v11_mi300x.sh`)**: `Qwen/Qwen3-32B` — Apache License 2.0.
 - **License note for alternative judge models**: If you configure an alternative non-Apache judge model (for example `Qwen/Qwen2.5-72B-Instruct`, licensed under the Qwen License Agreement), you must comply with its license terms (such as prominently displaying `"Improved using Qwen"` / `"Built with Qwen"` in downstream documentation per Section 5.b of the Qwen License Agreement).
 
 ## 5. Data Processing & Frontend Assets

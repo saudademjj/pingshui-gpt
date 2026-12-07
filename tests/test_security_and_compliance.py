@@ -48,6 +48,9 @@ class TestComplianceHygiene(unittest.TestCase):
         self.assertIn("chinese-poetry/chinese-poetry", notices)
         self.assertIn("Improved using Qwen", notices)
         self.assertIn("OpenCC", notices)
+        dockerfile = (ROOT / "Dockerfile").read_text(encoding="utf-8")
+        self.assertIn("LICENSE", dockerfile)
+        self.assertIn("THIRD_PARTY_NOTICES.md", dockerfile)
 
     def test_no_exposed_server_ips_or_modern_poem_in_legacy(self):
         ipv4_re = re.compile(r"\b(?!127\.0\.0\.1\b|0\.0\.0\.0\b)\d{1,3}(?:\.\d{1,3}){3}\b")

@@ -213,7 +213,7 @@ def build_architecture(lang: str, mode: str) -> str:
         nodes = [
             ("Prefix Tokens", ["[FMT] 5jj · 7jj · 5lv · 7lv · ci", "[TONE] 4 tone patterns", "[TITLE] · [CIPAI] 16 forms"], False),
             ("Backbone 29M / 103M", ["v11: 10L · 8H · 448D · ctx 256", "v12: 18L · 16Q:4KV · 704D", "RoPE · SwiGLU · QK-Norm"], True),
-            ("DPO + GRPO Align", ["30K+ pairs · 32B/70B judge", "Multi-step GRPO (mu=2)", "Inner-tone & Cipai reward"], False),
+            ("DPO + GRPO Align", ["30K+ pairs · Qwen2.5-32B judge", "Multi-step GRPO (mu=2)", "Inner-tone & Cipai reward"], False),
             ("Decode v3 + Rerank", ["8,079-char Pingshui table", "2/4/6 inner tone · 0 sanping", "100% strict · OOD 0.0005"], False),
         ]
     else:

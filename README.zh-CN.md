@@ -28,7 +28,7 @@ Pingshui-GPT 可在普通 CPU 或 Apple Silicon GPU 上生成五绝（`5jj`）�
 - **模型主干（`src/model.py`、`src/train_v12_modern.py`）**：
   - `v11`（29.39M）：10 层、8 头、448 维、上下文 256、词表 11,137 字，手写 RoPE、RMSNorm、SwiGLU、QK-Norm、Weight Tying、KV-Cache 与句末平仄/韵部辅助头。
   - `v12-Modern`（103.16M）：18 层、16Q:4KV 分组查询注意力（GQA）、704 维、上下文 384，采用 Hybrid Muon（5 步 Newton-Schulz）+ AdamW、Logit Z-Loss（`1e-4`）与两阶段 WSD HQ 退火 + Weight EMA。
-- **后训练对齐（`src/build_v11_pref_pairs.py`、`src/dpo_v10.py`、`src/grpo_v11.py`）**：30,000+ 条由复合格律/词牌规则与 32B/70B 裁判构建的偏好对，关闭 dropout 执行 DPO 与多步 GRPO（`mu=2`）并加入组内防折叠惩罚。
+- **后训练对齐（`src/build_v11_pref_pairs.py`、`src/dpo_v10.py`、`src/grpo_v11.py`）**：30,000+ 条由复合格律/词牌规则与 `Qwen2.5-32B-Instruct`（Apache-2.0）裁判构建的偏好对，关闭 dropout 执行 DPO 与多步 GRPO（`mu=2`）并加入组内防折叠惩罚。
 - **约束解码 v3 与重排序（`src/constrained_decode.py`、`src/prosody_inner.py`、`src/coherence_ranker.py`）**：8,079 字静态平水韵表、首句交集锁韵、句内 2/4/6 字平仄硬锁、零三平调、16 个主流词牌谱校验与多维重排序。
 
 ## 评测
@@ -176,4 +176,4 @@ python scripts/render_rough_charts.py
 
 ## 协议与数据来源
 
-代码与模型权重采用 [MIT 协议](LICENSE)（由同一维护者 `saudademjj` 在 GitHub 与 Hugging Face Hub [`lixdj/pingshui-gpt`](https://huggingface.co/lixdj/pingshui-gpt) 同步维护），第三方代码、数据、裁判模型与字体许可声明见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。训练语料来自开源项目 [chinese-poetry/chinese-poetry](https://github.com/chinese-poetry/chinese-poetry)（MIT，公有领域古籍文本，本仓库不直接再分发原文）；平水韵表整理自公有领域韵书（`charlesix59/chinese_word_rhyme`，MIT，见 [data/v9/raw/SOURCE.md](data/v9/raw/SOURCE.md) 与 [data/v10/SOURCE.md](data/v10/SOURCE.md)）。默认可选裁判（`Qwen/Qwen3-32B`）与评测基线（`Qwen/Qwen2.5-32B-Instruct`）均为 Apache-2.0 协议。
+代码与模型权重采用 [MIT 协议](LICENSE)（由同一维护者 `saudademjj` 在 GitHub 与 Hugging Face Hub [`lixdj/pingshui-gpt`](https://huggingface.co/lixdj/pingshui-gpt) 同步维护），第三方代码、数据、裁判模型与字体许可声明见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。训练语料来自开源项目 [chinese-poetry/chinese-poetry](https://github.com/chinese-poetry/chinese-poetry)（MIT，公有领域古籍文本，本仓库不直接再分发原文）；平水韵表整理自公有领域韵书（`charlesix59/chinese_word_rhyme`，MIT，见 [data/v9/raw/SOURCE.md](data/v9/raw/SOURCE.md) 与 [data/v10/SOURCE.md](data/v10/SOURCE.md)）。偏好对打分与评测对照均采用 `Qwen/Qwen2.5-32B-Instruct`（Apache-2.0）。

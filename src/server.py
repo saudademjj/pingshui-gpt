@@ -419,7 +419,7 @@ def generate(req: GenerateRequest, request: Request):
     try:
         poem_id = get_db().insert_poem({
             "created_at": created_at,
-            "client_id": (req.client_id or None),
+            "client_id": ((req.client_id or "").strip() or None),
             "prompt": prompt,
             "format": req.format,
             "format_ok": (1 if format_ok else 0) if format_ok is not None else None,

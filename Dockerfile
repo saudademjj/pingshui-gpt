@@ -19,7 +19,8 @@ WORKDIR /app
 RUN pip install --no-cache-dir --index-url https://download.pytorch.org/whl/cpu torch \
  && pip install --no-cache-dir "numpy>=1.24.0" "fastapi>=0.110.0" "uvicorn[standard]>=0.27.0" "pydantic>=2.0.0"
 
-# Copy runtime code, web UI, tokenizer, and static Pingshui / synonym tables
+# Copy license/notices, runtime code, web UI, tokenizer, and static Pingshui / synonym tables
+COPY LICENSE THIRD_PARTY_NOTICES.md /app/
 COPY src/ /app/src/
 COPY web/ /app/web/
 COPY scripts/download_weights.py /app/scripts/download_weights.py
