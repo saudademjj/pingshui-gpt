@@ -211,7 +211,9 @@ class GenerateRequest(BaseModel):
     max_new_tokens: int = Field(80, ge=10, le=200)
     repetition_penalty: float = Field(1.15, ge=1.0, le=2.0)
     seed: Optional[int] = Field(None)
-    constrained: bool = Field(True, description="v9：格律约束解码（保证格式/合律/不出韵），需指定 format")
+    constrained: bool = Field(True, description="格律约束解码 v3（保证格式/平仄/不出韵/不重韵），需指定 format")
+    tone: Optional[int] = Field(None, ge=1, le=4, description="可选平仄谱 1-4（不填时自动按五/七言选正格）")
+    inner_tone: bool = Field(True, description="启用 v11 句内 2/4/6 平仄与防三平调硬约束")
     client_id: Optional[str] = Field(None, max_length=64, description="匿名客户端标识")
 
 
@@ -338,18 +340,22 @@ def generate(req: GenerateRequest, request: Request):
 
     t0 = time.time()
     if use_constrained:
-        # v9 格律约束解码：prompt 作为标题主题，正文整体由约束解码生成，
-        # 保证格式/平仄/不出韵/不重韵。auto 锁韵。
+        # Decode v3：prompt 作为标题主题，句末锁韵 + 句内 2/4/6 平仄 + 防三平调 + 禁重韵
         from constrained_decode import constrained_generate
+        eff_tone = req.tone if req.tone in (1, 2, 3, 4) else (
+            (3 if req.format.startswith("7") else 1) if req.inner_tone else None
+        )
         with torch.no_grad():
             text, _stats = constrained_generate(
                 model, tokenizer, _state["masks"], req.format,
                 rhyme_mode="auto", pingshui=_state["pingshui"],
+                tone_pattern=eff_tone,
                 title=prompt, prompt="",
                 temperature=(req.temperature if req.strategy != "greedy" else 0.0),
                 top_k=(req.top_k if req.strategy in ("topk", "temperature") else 20),
                 repetition_penalty=req.repetition_penalty,
                 max_new_tokens=req.max_new_tokens if req.max_new_tokens >= 100 else 160,
+                enforce_inner_tone=req.inner_tone,
                 device=device,
             )
         # 约束解码内部已数到目标句数；token 数按解码文本汉字估算

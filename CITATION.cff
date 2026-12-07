@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+title: "Pingshui-GPT: From-Scratch Character-Level Chinese Classical Poetry GPTs with Pingshui Prosody Alignment"
+message: "If you use Pingshui-GPT code, checkpoints, or evaluation benchmarks in your work, please cite this repository."
+type: software
+authors:
+  - alias: saudademjj
+    name-suffix: ""
+repository-code: "https://github.com/saudademjj/pingshui-gpt"
+url: "https://huggingface.co/lixdj/pingshui-gpt"
+license: MIT
+version: "12.0"
+date-released: "2026-12-07"
+keywords:
+  - chinese-poetry
+  - classical-chinese
+  - pingshui-rhyme
+  - gpt
+  - grpo
+  - dpo
+  - gqa
+  - muon
+  - constrained-decoding
+  - safetensors

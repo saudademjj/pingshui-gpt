@@ -23,9 +23,11 @@ jobs:
           pip install --index-url https://download.pytorch.org/whl/cpu torch
           pip install "numpy>=1.24.0" "fastapi>=0.110.0" "pydantic>=2.0.0" "zhconv>=1.4.3"
 
-      - name: Syntax check
+      - name: Syntax & JSON integrity check
         run: |
-          python -m py_compile src/*.py scripts/*.py
+          python -m py_compile src/*.py scripts/*.py examples/*.py
+          python -c "import glob, json; [json.load(open(p, encoding='utf-8')) for p in glob.glob('docs/*.json') + glob.glob('checkpoints/tokenizer_*.json')]"
+          python scripts/download_weights.py --help > /dev/null
 
       - name: Run unit tests
         run: |

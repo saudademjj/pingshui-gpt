@@ -95,9 +95,13 @@ python scripts/download_weights.py
 # Or pull from Hugging Face Hub:
 # python scripts/download_weights.py --source hf --model v12_modern_grpo
 
-# Generate poems from the command line
-python src/generate.py --prompt "孤舟" --format 5jj --constrained --n 3
+# Generate poems from the command line (Decode v3 + optional multi-dim rerank)
+python src/generate.py --prompt "孤舟" --format 5jj --constrained --rerank 5
 python src/generate.py --prompt "秋夜" --format 7jj --ckpt checkpoints/v12_modern_100m_grpo.safetensors
+python src/generate.py --prompt "春风" --format ci --cipai 浣溪沙 --ckpt checkpoints/v12_modern_100m_grpo.safetensors
+
+# Or pull and run directly from Hugging Face Hub in one script
+python examples/hf_quickstart.py --model v12_modern_grpo --format 7jj --title 秋夜 --constrained
 
 # Start the web interface at http://127.0.0.1:8088
 python src/server.py --host 0.0.0.0 --port 8088
@@ -106,7 +110,10 @@ python src/server.py --host 0.0.0.0 --port 8088
 ### Docker
 
 ```bash
+# Default: 29.4M v11_sm_grpo CPU image
 docker build -t pingshui-gpt .
+# Optional: 103.2M v12-Modern image
+# docker build --build-arg MODEL=v12_modern_grpo --build-arg MODEL_FILE=v12_modern_100m_grpo.safetensors -t pingshui-gpt:v12 .
 docker run --rm -p 7860:7860 pingshui-gpt
 ```
 
@@ -151,6 +158,21 @@ python scripts/render_rough_charts.py
 - [docs/V10_PLAN.md](docs/V10_PLAN.md) and [docs/V10_PROGRESS.md](docs/V10_PROGRESS.md): v10 six-track engineering plan and training log
 - [docs/V9_PLAN.md](docs/V9_PLAN.md) and [docs/V9_PROGRESS.md](docs/V9_PROGRESS.md): Pingshui rhyme calibration and constrained decoding v1
 - Raw benchmark JSONs: [v9_to_v12_comparison.json](docs/v9_to_v12_comparison.json) · [qwen32b_showdown.json](docs/qwen32b_showdown.json) · [v12_pretrain_metrics.json](docs/v12_pretrain_metrics.json)
+- Project history & contributing: [CHANGELOG.md](CHANGELOG.md) · [CONTRIBUTING.md](CONTRIBUTING.md) · [SECURITY.md](SECURITY.md)
+
+## Citation
+
+If you use Pingshui-GPT checkpoints, decoding rules, or benchmarks in your work, please cite ([CITATION.cff](CITATION.cff)):
+
+```bibtex
+@software{pingshui_gpt_2026,
+  author       = {saudademjj},
+  title        = {Pingshui-GPT: From-Scratch Character-Level Chinese Classical Poetry GPTs with Pingshui Prosody Alignment},
+  year         = {2026},
+  version      = {12.0},
+  url          = {https://github.com/saudademjj/pingshui-gpt}
+}
+```
 
 ## License and Data
 

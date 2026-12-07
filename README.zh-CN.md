@@ -95,9 +95,13 @@ python scripts/download_weights.py
 # 或从 Hugging Face Hub 下载：
 # python scripts/download_weights.py --source hf --model v12_modern_grpo
 
-# 命令行写诗
-python src/generate.py --prompt "孤舟" --format 5jj --constrained --n 3
+# 命令行写诗（支持 Decode v3 句内平仄、多维重排序与宋词词牌）
+python src/generate.py --prompt "孤舟" --format 5jj --constrained --rerank 5
 python src/generate.py --prompt "秋夜" --format 7jj --ckpt checkpoints/v12_modern_100m_grpo.safetensors
+python src/generate.py --prompt "春风" --format ci --cipai 浣溪沙 --ckpt checkpoints/v12_modern_100m_grpo.safetensors
+
+# 或直接通过 Hugging Face Hub 单脚本一键推理
+python examples/hf_quickstart.py --model v12_modern_grpo --format 7jj --title 秋夜 --constrained
 
 # 启动 Web 界面（http://127.0.0.1:8088）
 python src/server.py --host 0.0.0.0 --port 8088
@@ -106,7 +110,10 @@ python src/server.py --host 0.0.0.0 --port 8088
 ### Docker
 
 ```bash
+# 默认构建 29.4M v11_sm_grpo 轻量镜像
 docker build -t pingshui-gpt .
+# 可选构建 103.2M v12-Modern 旗舰镜像：
+# docker build --build-arg MODEL=v12_modern_grpo --build-arg MODEL_FILE=v12_modern_100m_grpo.safetensors -t pingshui-gpt:v12 .
 docker run --rm -p 7860:7860 pingshui-gpt
 ```
 
@@ -151,6 +158,21 @@ python scripts/render_rough_charts.py
 - [docs/V10_PLAN.md](docs/V10_PLAN.md) 与 [docs/V10_PROGRESS.md](docs/V10_PROGRESS.md)：v10 六主线工程计划与训练记录
 - [docs/V9_PLAN.md](docs/V9_PLAN.md) 与 [docs/V9_PROGRESS.md](docs/V9_PROGRESS.md)：平水韵校准与约束解码 v1
 - 原始评测数据：[v9_to_v12_comparison.json](docs/v9_to_v12_comparison.json) · [qwen32b_showdown.json](docs/qwen32b_showdown.json) · [v12_pretrain_metrics.json](docs/v12_pretrain_metrics.json)
+- 更新日志与贡献指南：[CHANGELOG.md](CHANGELOG.md) · [CONTRIBUTING.md](CONTRIBUTING.md) · [SECURITY.md](SECURITY.md)
+
+## 引用
+
+如果你在研究或项目中使用了 Pingshui-GPT 的权重、约束解码或评测数据，欢迎引用（[CITATION.cff](CITATION.cff)）：
+
+```bibtex
+@software{pingshui_gpt_2026,
+  author       = {saudademjj},
+  title        = {Pingshui-GPT: From-Scratch Character-Level Chinese Classical Poetry GPTs with Pingshui Prosody Alignment},
+  year         = {2026},
+  version      = {12.0},
+  url          = {https://github.com/saudademjj/pingshui-gpt}
+}
+```
 
 ## 协议与数据来源
 
