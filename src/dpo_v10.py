@@ -192,7 +192,7 @@ def dpo_train(args):
             out,
             metadata={
                 "model_config": json.dumps(ck["model_config"], ensure_ascii=False, separators=(",", ":")),
-                "variant": "v11_sm_dpo",
+                "variant": os.path.splitext(os.path.basename(out))[0] or "v11_sm_dpo",
                 "step": str(args.max_iters),
                 "val_loss": str(ck.get("val_loss", "")),
             },

@@ -94,12 +94,17 @@ class CausalSelfAttention(nn.Module):
         super().__init__()
         assert cfg.n_embd % cfg.n_head == 0, "n_embd 必须能被 n_head 整除"
         self.n_head = cfg.n_head
+        raw_kv = getattr(cfg, "n_kv_head", 0)
+        self.n_kv_head = raw_kv if (raw_kv and raw_kv > 0) else cfg.n_head
+        assert self.n_head % self.n_kv_head == 0, "n_head 必须能被 n_kv_head 整除"
+        self.n_rep = self.n_head // self.n_kv_head
         self.n_embd = cfg.n_embd
         self.head_dim = cfg.n_embd // cfg.n_head
+        self.kv_dim = self.n_kv_head * self.head_dim
         self.use_rope = cfg.use_rope
         self.use_qk_norm = getattr(cfg, "use_qk_norm", False)
 
-        self.qkv = nn.Linear(cfg.n_embd, 3 * cfg.n_embd, bias=cfg.bias)
+        self.qkv = nn.Linear(cfg.n_embd, self.n_embd + 2 * self.kv_dim, bias=cfg.bias)
         if self.use_qk_norm:
             self.q_norm = RMSNorm(self.head_dim)
             self.k_norm = RMSNorm(self.head_dim)
@@ -119,10 +124,10 @@ class CausalSelfAttention(nn.Module):
         use_cache: bool = False,
     ):
         B, T, C = x.shape
-        q, k, v = self.qkv(x).split(self.n_embd, dim=2)
+        q, k, v = self.qkv(x).split([self.n_embd, self.kv_dim, self.kv_dim], dim=2)
         q = q.view(B, T, self.n_head, self.head_dim).transpose(1, 2)
-        k = k.view(B, T, self.n_head, self.head_dim).transpose(1, 2)
-        v = v.view(B, T, self.n_head, self.head_dim).transpose(1, 2)
+        k = k.view(B, T, self.n_kv_head, self.head_dim).transpose(1, 2)
+        v = v.view(B, T, self.n_kv_head, self.head_dim).transpose(1, 2)
 
         # QK-Norm：RoPE 前对 Q/K 逐头 RMSNorm，防止大 batch bf16 注意力 logit 爆炸
         if self.use_qk_norm:
@@ -145,18 +150,22 @@ class CausalSelfAttention(nn.Module):
         present_kv = (k, v) if use_cache else None
         total_T = k.size(2)
 
+        # GQA 展开（n_rep == 1 时零拷贝）
+        k_att = k.repeat_interleave(self.n_rep, dim=1) if self.n_rep > 1 else k
+        v_att = v.repeat_interleave(self.n_rep, dim=1) if self.n_rep > 1 else v
+
         # CUDA 上自动用 SDPA / flash attention，更快
         if hasattr(F, "scaled_dot_product_attention") and q.device.type == "cuda":
             if past_kv is None:
                 y = F.scaled_dot_product_attention(
-                    q, k, v,
+                    q, k_att, v_att,
                     attn_mask=None,
                     dropout_p=self.attn_drop.p if self.training else 0.0,
                     is_causal=True,
                 )
             elif T == 1:
                 y = F.scaled_dot_product_attention(
-                    q, k, v,
+                    q, k_att, v_att,
                     attn_mask=None,
                     dropout_p=0.0,
                     is_causal=False,
@@ -164,13 +173,13 @@ class CausalSelfAttention(nn.Module):
             else:
                 attn_mask = torch.ones(T, total_T, dtype=torch.bool, device=q.device).tril(diagonal=past_len)
                 y = F.scaled_dot_product_attention(
-                    q, k, v,
+                    q, k_att, v_att,
                     attn_mask=attn_mask,
                     dropout_p=self.attn_drop.p if self.training else 0.0,
                     is_causal=False,
                 )
         else:
-            att = (q @ k.transpose(-2, -1)) / math.sqrt(self.head_dim)
+            att = (q @ k_att.transpose(-2, -1)) / math.sqrt(self.head_dim)
             if past_kv is None:
                 att = att.masked_fill(self.causal_mask[:, :, :T, :T] == 0, float("-inf"))
             elif T > 1:
@@ -178,7 +187,7 @@ class CausalSelfAttention(nn.Module):
                 att = att.masked_fill(~rect.view(1, 1, T, total_T), float("-inf"))
             att = F.softmax(att, dim=-1)
             att = self.attn_drop(att)
-            y = att @ v
+            y = att @ v_att
 
         y = y.transpose(1, 2).contiguous().view(B, T, C)
         y = self.resid_drop(self.proj(y))

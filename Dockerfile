@@ -3,7 +3,7 @@ FROM python:3.11-slim
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PYTHONPATH=/app/src \
-    MODEL_CKPT=/app/checkpoints/v10_sm_hq.safetensors \
+    MODEL_CKPT=/app/checkpoints/v11_sm_grpo.safetensors \
     TOKENIZER_PATH=/app/checkpoints/tokenizer_v10.json \
     PINGSHUI_PATH=/app/data/v9/pingshui_table.json \
     POEM_DB_PATH=/tmp/poems.db \
@@ -22,8 +22,8 @@ COPY scripts/download_weights.py /app/scripts/download_weights.py
 COPY checkpoints/tokenizer_v10.json /app/checkpoints/tokenizer_v10.json
 COPY data/v9/pingshui_table.json /app/data/v9/pingshui_table.json
 
-# Pre-fetch the 29.4M v10_sm_hq checkpoint from Hugging Face Hub for instant startup
-RUN python /app/scripts/download_weights.py --source hf --model v10_sm_hq --out-dir /app/checkpoints
+# Pre-fetch the 29.4M v11_sm_grpo checkpoint from Hugging Face Hub for instant startup
+RUN python /app/scripts/download_weights.py --source hf --model v11_sm_grpo --out-dir /app/checkpoints
 
 # Run as non-root user (UID 1000, required by Hugging Face Spaces)
 RUN useradd -m -u 1000 user \

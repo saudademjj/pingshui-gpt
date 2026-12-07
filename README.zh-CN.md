@@ -2,7 +2,7 @@
 
 # Pingshui-GPT
 
-**从零用 PyTorch 实现的 29.4M 字符级中文古典诗词 GPT。**
+**从零用 PyTorch 实现的 29.4M / 103.2M 字符级中文古典诗词 GPT。**
 
 [English](README.md) · **简体中文**
 
@@ -12,63 +12,71 @@
 ![PyTorch](https://img.shields.io/badge/PyTorch-09090B?style=flat-square&logo=pytorch&logoColor=fff)
 [![License](https://img.shields.io/github/license/saudademjj/pingshui-gpt?style=flat-square&color=09090B&labelColor=09090B)](LICENSE)
 
-**[版本下载](https://github.com/saudademjj/pingshui-gpt/releases/latest)** · **[Hugging Face](https://huggingface.co/lixdj/pingshui-gpt)** · [架构](#架构) · [评测](#评测) · [快速开始](#快速开始) · [设计文档](docs/V10_PLAN.md)
+**[版本下载](https://github.com/saudademjj/pingshui-gpt/releases/latest)** · **[Hugging Face](https://huggingface.co/lixdj/pingshui-gpt)** · [架构](#架构) · [评测](#评测) · [快速开始](#快速开始) · [v12 评测报告](docs/V12_RESULTS.md)
 
 </div>
 
-Pingshui-GPT 可在普通 CPU 或 Apple Silicon GPU 上生成五绝（`5jj`）、七绝（`7jj`）、五律（`5lv`）、七律（`7lv`）、古体诗与宋词。模型使用手写的 29.4M 字符级 Transformer，基于 320,756 首诗词（2,233 万字）训练；推理阶段结合 8,079 字静态平水韵表做句末 logits 约束，再由多维重排序选出最优候选。
+Pingshui-GPT 可在普通 CPU 或 Apple Silicon GPU 上生成五绝（`5jj`）、七绝（`7jj`）、五律（`5lv`）、七律（`7lv`）、古体诗与宋词。项目基于 320,756 首去重诗词（2,233 万字）从零训练，现发布两套 GRPO 对齐 SafeTensors 冠军权重：**`v11_sm_grpo`**（29.4M，115 MB）在无任何解码约束下直出严口径合律率达 **93.5%**；**`v12_modern_100m_grpo`**（103.2M，404 MB）引入 GQA、Hybrid Muon + AdamW、Logit Z-Loss 与 WSD 退火，将预训练 Holdout PPL 压至 **30.91**（GRPO 后 **35.75**），宋词精确合谱率提升至 **26.56%**。
 
 ## 架构
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="figures/rough/architecture-zh-dark.svg" />
-  <img src="figures/rough/architecture-zh-light.svg" alt="Pingshui-GPT v10 架构：条件前缀、29.4M MiniGPT、平水韵约束解码与多维重排序" width="100%" />
+  <img src="figures/rough/architecture-zh-light.svg" alt="Pingshui-GPT v11 与 v12-Modern 架构：条件前缀、29.4M 与 103.2M GQA 主干、DPO 与 GRPO 对齐、平水韵约束解码 v3" width="100%" />
 </picture>
 
-- **模型主干（`src/model.py`）**：10 层、8 头、448 维、上下文长度 256、词表 11,137 字。手写实现 RoPE、RMSNorm、SwiGLU、QK-Norm、Weight Tying、KV-Cache 与句末平仄/韵部辅助头。
-- **约束解码（`src/constrained_decode.py`）**：首句韵部预定并与第二句取交集锁韵，保留多音字全部读音，实时屏蔽越界句末 logits，禁止重韵与同句重字，候选为空时按阶梯放松兜底。
-- **多维重排序（`src/coherence_ranker.py`）**：对 `N` 条候选检测晴雨/昼夜/季节矛盾、31 组同义场合掌、相邻字组 OOD 比例与起承转合结构。
+- **模型主干（`src/model.py`、`src/train_v12_modern.py`）**：
+  - `v11`（29.39M）：10 层、8 头、448 维、上下文 256、词表 11,137 字，手写 RoPE、RMSNorm、SwiGLU、QK-Norm、Weight Tying、KV-Cache 与句末平仄/韵部辅助头。
+  - `v12-Modern`（103.16M）：18 层、16Q:4KV 分组查询注意力（GQA）、704 维、上下文 384，采用 Hybrid Muon（5 步 Newton-Schulz）+ AdamW、Logit Z-Loss（`1e-4`）与两阶段 WSD HQ 退火 + Weight EMA。
+- **后训练对齐（`src/build_v11_pref_pairs.py`、`src/dpo_v10.py`、`src/grpo_v11.py`）**：30,000+ 条由复合格律/词牌规则与 32B/70B 裁判构建的偏好对，关闭 dropout 执行 DPO 与多步 GRPO（`mu=2`）并加入组内防折叠惩罚。
+- **约束解码 v3 与重排序（`src/constrained_decode.py`、`src/prosody_inner.py`、`src/coherence_ranker.py`）**：8,079 字静态平水韵表、首句交集锁韵、句内 2/4/6 字平仄硬锁、零三平调、16 个主流词牌谱校验与多维重排序。
 
 ## 评测
 
-### 参数量与语料规模
+### 突破 30M 参数瓶颈（`v9` → `v12-Modern`）
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="figures/rough/scaling-zh-dark.svg" />
-  <img src="figures/rough/scaling-zh-light.svg" alt="v9（407 万字）与 v10（2,233 万字）在不同参数量下的验证集 Loss 曲线" width="100%" />
+  <img src="figures/rough/scaling-zh-light.svg" alt="v9、v10 AdamW 与 v12-Modern Muon GQA WSD 退火的验证集 Loss 对比曲线" width="100%" />
 </picture>
 
-在 407 万字的 `v9` 语料上，将参数量从 5.65M 扩大到 14.3M 后，验证集 Loss 从 `3.7590` 上升至 `3.8001`。语料扩充至 2,233 万字后，最优规模移至 29.39M（`v10_sm`，公平验证 Loss `3.6699`，PPL `39.25`）。随后在 148,476 首严口径合律子集上做课程微调，得到 `v10_sm_hq`，Holdout Loss 降至 `3.6162`（PPL `37.20`）。
+在 2,233 万字语料上使用标准 AdamW（`v10`）时，模型在 29.39M 处触底（`v10_sm` Loss `3.6699`，`v10_sm_hq` `3.6162` / PPL `37.20`），扩至 46.06M（`v10_m`）反而回升至 `3.6767`。`v12-Modern`（103.16M GQA + Hybrid Muon + Z-Loss + WSD 退火 + EMA，[训练曲线](docs/v12_pretrain_metrics.json)）打破该上限，Phase 1 Holdout Loss 降至 **`3.5430`**（PPL `34.57`），Phase 2 HQ 退火 + EMA 进一步降至 **`3.4051`**（PPL **`30.12`**；统一评测 PPL **`30.91`**）。
 
-### 平水韵严口径对比（`v9` vs. `v10_sm_hq`）
+### 八模型演进与 `Qwen2.5-32B-Instruct` 同题盲测（无约束直出）
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="figures/rough/benchmark-zh-dark.svg" />
-  <img src="figures/rough/benchmark-zh-light.svg" alt="v9 与 v10_sm_hq 在平水韵严口径下的合律率与出韵率对比" width="100%" />
+  <img src="figures/rough/benchmark-zh-light.svg" alt="Qwen2.5-32B、v10_sm_hq、v11_sm_grpo 与 v12_modern_grpo 在无约束直出下的严口径合律、句内平仄、出韵率与综合规则分对比" width="100%" />
 </picture>
 
-在 40 首近体诗（`5jj`、`7jj`、`5lv`、`7lv` 各 10 首）上采用平水韵严口径评测（[完整数据](docs/v10_v9_head2head.json)）：
+在无任何解码约束的 200 首近体诗（`5jj`、`7jj`、`5lv`、`7lv`）与 64 首宋词同题测试中（[八模型完整对比](docs/v9_to_v12_comparison.json)，[Qwen2.5-32B 盲测](docs/qwen32b_showdown.json)）：
 
-| 模型 | 模式 | 格式合规 | 严口径合律 | 严口径出韵 | 重韵率 | 合掌率 | 雅俗 OOD | 起承转合 |
-| :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| `v9` (5.65M) | Baseline | 95.0% | 55.0% | 27.5% | 17.5% | 2.5% | 0.0307 | 0.840 |
-| `v10_sm_hq` (29.4M) | Baseline | **100.0%** | **75.0%** | **5.0%** | **12.5%** | 2.5% | **0.0200** | **0.870** |
-| `v9` (5.65M) | Constrained | 100.0% | 97.5% | 2.5% | 0.0% | 2.5% | 0.0396 | 0.840 |
-| `v10_sm_hq` (29.4M) | Constrained | **100.0%** | **100.0%** | **0.0%** | **0.0%** | 2.5% | **0.0307** | **0.890** |
-| `v9` (5.65M) | Rerank (`N=5`) | 100.0% | 100.0% | 0.0% | 0.0% | 0.0% | 0.0122 | 0.970 |
-| `v10_sm_hq` (29.4M) | Rerank (`N=5`) | **100.0%** | **100.0%** | **0.0%** | **0.0%** | **0.0%** | **0.0070** | **0.970** |
+| 模型 | 参数量 | Holdout PPL | 格式合规 | 严口径合律 ↑ | 严口径出韵 ↓ | 句内平仄 ↑ | 犯孤平 ↓ | 雅俗 OOD ↓ | `R_rule` ↑ | 宋词精确合谱 ↑ |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `v9` | 5.65M | — | 99.5% | 52.5% | 31.5% | 93.43% | 6.5% | 0.0282 | 0.8214 | — |
+| `v10_sm_hq` | 29.39M | 37.24 | 99.5% | 72.0% | 15.5% | 92.96% | 8.0% | 0.0253 | 0.8698 | 3.12% |
+| `v11_sm_dpo` | 29.39M | 43.81 | 100.0% | 76.0% | 3.5% | 86.97% | 3.5% | 0.0265 | 0.8862 | 12.50% |
+| **`v11_sm_grpo`** | **29.39M** | 45.27 | **100.0%** | **93.5%** | **1.0%** | **99.82%** | **0.5%** | **0.0055** | **0.9795** | 18.75% |
+| `v12_modern_base` | 103.16M | 34.83 | 99.5% | 49.5% | 24.5% | 86.82% | 8.5% | 0.0238 | 0.8051 | 10.94% |
+| `v12_modern_hq` | 103.16M | **30.91** | 100.0% | 64.0% | 19.5% | 92.43% | 8.5% | 0.0228 | 0.8538 | 12.50% |
+| `v12_modern_dpo` | 103.16M | 33.50 | 100.0% | 85.0% | 4.5% | 96.61% | 6.5% | 0.0265 | 0.9173 | 14.06% |
+| **`v12_modern_grpo`** | **103.16M** | **35.75** | **100.0%** | **89.5%** | **2.0%** | **98.95%** | **1.5%** | **0.0083** | **0.9613** | **26.56%** |
+| `Qwen2.5-32B-Instruct` | 32,760M | — | 90.0% | 52.0% | 41.0% | 84.65% | 8.5% | 0.0406 | 0.7523 | 56.25% |
 
-## 生成样例（`v10_sm_hq`）
+叠加 **约束解码 v3 + 多维重排序（`N=5`）** 后，`v11_sm_grpo` 与 `v12_modern_grpo` 均达到 **100.0%** 格式合规、**100.0%** 严口径合律、**0.0%** 出韵、**100.0%** 句内平仄与 **0.0%** 孤平/三平调，综合规则分分别达 **0.9997**（`v11_sm_grpo`，OOD `0.0005`）与 **0.9988**（`v12_modern_grpo`，OOD `0.0021`）。完整分析见 [docs/V12_RESULTS.md](docs/V12_RESULTS.md)。
 
-以下样例摘自 [docs/blind_ab_v9_vs_v10.md](docs/blind_ab_v9_vs_v10.md) 与 [docs/v10_v9_head2head.json](docs/v10_v9_head2head.json)。
+## 无约束直出样例
 
-| 体裁 | 题目 / 词牌 | 生成结果 |
-| :--- | :--- | :--- |
-| `5jj` | 山中 | 松窗四面开，风露入诗材。不问人间事，何如醉里杯。 |
-| `7jj` | 寒山 | 一掬清泉漱玉潺，石梁横路到云间。白云只在松梢上，留个人闲住此山。 |
-| `5lv` | 千里 | 十载别沧浪，今朝过故乡。客心伤旅鬓，春色近行装。江远潮犹在，天寒草半黄。离魂不可问，归棹隔潇湘。 |
-| `7lv` | 明月 | 明月清风万里秋，月华如水夜中流。人从海上来云表，人在天涯独树头。未有一尘容我老，何须三叠送君愁。西风更待吹残烛，明夕清光共上楼。 |
-| `ci` | 浣溪沙 · 春游 | 雨歇云收暝绿，风回麦弄新红。谁知倦客不归否，又见满天风露中。短发萧疏霜后鬓，旧醅浓淡酒边风。 |
+以下样例均原文摘自 [docs/v9_to_v12_comparison.json](docs/v9_to_v12_comparison.json)（无任何解码约束）：
+
+| 模型 | 体裁 | 题目 / 词牌 | 生成结果 |
+| :--- | :--- | :--- | :--- |
+| `v12_modern_grpo` | `7jj` | 秋夜 | 一曲新愁满太清，西风吹雁又关情。不知何处无人在，山影秋空月正明。 |
+| `v12_modern_grpo` | `7jj` | 送别 | 故人相遇总成非，莫恨长江水不飞。明日西风无限好，不须回首恋庭闱。 |
+| `v12_modern_grpo` | `5lv` | 孤舟 | 回首一长吟，凄凉岁月深。江湖如许事，天地独无心。山影秋何在，梅花晚更侵。孤舟不堪处，愁绝暮云阴。 |
+| `v12_modern_grpo` | `ci` | 浣溪沙 · 春风 | 桃李争妍暖欲飞。一年心事有谁知。不堪重上小楼危。山色淡供歌舞地，江流平展画图时。莫教心事更分离。 |
+| `v11_sm_grpo` | `7lv` | 登楼 | 曾向空城望一州，西楼长是为人愁。烟霞不复江东路，山水无情水上流。红叶自吟无处所，白云相伴自夷犹。此心莫问西楼月，且向云间与我游。 |
+| `v11_sm_grpo` | `ci` | 鹧鸪天 · 秋夜 | 玉宇空寒影自流，一时人世此生浮。不堪云水无情外，且看霜花得意留。知有酒，莫悠头。从教心事自夷犹。此身何处无消息，且向云山最上头。 |
 
 ## 快速开始
 
@@ -80,14 +88,16 @@ cd pingshui-gpt
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 
-# 下载默认权重 v10_sm_hq.safetensors（约 115 MB，自动校验 SHA256）
+# 下载默认轻量冠军权重 v11_sm_grpo.safetensors（115 MB，自动校验 SHA256）
 python scripts/download_weights.py
+# 或下载 103.2M 现代架构旗舰 v12_modern_100m_grpo.safetensors（404 MB）：
+# python scripts/download_weights.py --model v12_modern_grpo
 # 或从 Hugging Face Hub 下载：
-# python scripts/download_weights.py --source hf
+# python scripts/download_weights.py --source hf --model v12_modern_grpo
 
 # 命令行写诗
 python src/generate.py --prompt "孤舟" --format 5jj --constrained --n 3
-python src/generate.py --prompt "千里" --format 5lv --constrained
+python src/generate.py --prompt "秋夜" --format 7jj --ckpt checkpoints/v12_modern_100m_grpo.safetensors
 
 # 启动 Web 界面（http://127.0.0.1:8088）
 python src/server.py --host 0.0.0.0 --port 8088
@@ -102,15 +112,17 @@ docker run --rm -p 7860:7860 pingshui-gpt
 
 ## 预训练权重
 
-权重同时托管在 [GitHub Releases（`v10.0`）](https://github.com/saudademjj/pingshui-gpt/releases/tag/v10.0) 与 [Hugging Face Hub（`lixdj/pingshui-gpt`）](https://huggingface.co/lixdj/pingshui-gpt)。
+全部权重以 SafeTensors 格式同时托管在 [GitHub Releases（`v12.0` / `v10.0`）](https://github.com/saudademjj/pingshui-gpt/releases) 与 [Hugging Face Hub（`lixdj/pingshui-gpt`）](https://huggingface.co/lixdj/pingshui-gpt)。
 
-| 文件 | 参数量 | 配套词表 | 说明 |
-| :--- | ---: | :--- | :--- |
-| `v10_sm_hq.safetensors` | 29.39M | `checkpoints/tokenizer_v10.json` | 默认冠军权重（SafeTensors，全量预训练 + HQ 课程微调） |
-| `v10_sm_dpo.safetensors` | 29.39M | `checkpoints/tokenizer_v10.json` | DPO 偏好对齐对照权重（SafeTensors） |
-| `mini_gpt_v9.safetensors` | 5.65M | `checkpoints/tokenizer_v9.json` | 轻量 v9 基线权重（SafeTensors，23 MB） |
+| 文件 | 参数量 | 体积 | 配套词表 | 说明 |
+| :--- | ---: | ---: | :--- | :--- |
+| `v11_sm_grpo.safetensors` | 29.39M | 115 MB | `checkpoints/tokenizer_v10.json` | **默认轻量冠军** — DPO+GRPO，无约束严合律 93.5%，出韵 1.0%，CPU 秒出诗 |
+| `v12_modern_100m_grpo.safetensors` | 103.16M | 404 MB | `checkpoints/tokenizer_v10.json` | **100M 现代架构旗舰** — GQA+Muon+WSD+GRPO，PPL 35.75，宋词精确合谱 26.56% |
+| `v10_sm_hq.safetensors` | 29.39M | 115 MB | `checkpoints/tokenizer_v10.json` | v10 预训练 + HQ 课程微调基线（Holdout PPL 37.24） |
+| `v10_sm_dpo.safetensors` | 29.39M | 115 MB | `checkpoints/tokenizer_v10.json` | v10 DPO 偏好对齐对照权重 |
+| `mini_gpt_v9.safetensors` | 5.65M | 23 MB | `checkpoints/tokenizer_v9.json` | 轻量 v9 基线权重 |
 
-执行 `python scripts/download_weights.py --all` 可下载全部三个权重。下载较慢时，Hugging Face 源可设环境变量 `HF_ENDPOINT=https://hf-mirror.com`，GitHub 源可传 `--mirror <前缀>`。
+执行 `python scripts/download_weights.py --all` 可下载全部五个权重。下载较慢时，Hugging Face 源可设环境变量 `HF_ENDPOINT=https://hf-mirror.com`，GitHub 源可传 `--mirror <前缀>`。
 
 ## 训练与测试
 
@@ -122,11 +134,11 @@ python -m unittest discover -s tests -p "test_*.py"
 python src/prepare_data_v10.py
 python src/build_diction_ngram.py --poems data/v10/poems.jsonl
 
-# 预训练、HQ 微调与 DPO 对齐
-python src/train_5090_v10.py --variant v10_sm --aux_loss
-python src/finetune_v10_hq.py --ckpt checkpoints/v10/v10_sm_final.pt --out checkpoints/v10/v10_sm_hq.pt
-python src/dpo_v10.py build-pairs --ckpt checkpoints/v10/v10_sm_hq.pt --out data/v10/pref_pairs.jsonl
-python src/dpo_v10.py train --ckpt checkpoints/v10/v10_sm_hq.pt --pairs data/v10/pref_pairs.jsonl --out checkpoints/v10/v10_sm_dpo.pt
+# v12-Modern 103.2M 预训练 + WSD HQ 退火（Hybrid Muon + AdamW + Z-Loss + EMA）
+python src/train_v12_modern.py --preset v12_modern_100m --pretrain-steps 1800 --anneal-steps 400
+
+# v11/v12 万级 DPO + 多步 GRPO 对齐（MI300X 分时编排）
+bash scripts/run_v11_mi300x.sh
 
 # 重新生成纯代码手绘 SVG 图表
 python scripts/render_rough_charts.py
@@ -134,11 +146,11 @@ python scripts/render_rough_charts.py
 
 ## 文档
 
-- [docs/V11_PLAN.md](docs/V11_PLAN.md)：v11 MI300X 192GB 升级计划（句中平仄、词牌谱、70B 裁判万级对齐与 GRPO）
-- [docs/V10_PLAN.md](docs/V10_PLAN.md)：v10 六主线工程计划
-- [docs/V10_PROGRESS.md](docs/V10_PROGRESS.md)：训练记录、显存方案与耗时校准
+- [docs/V12_RESULTS.md](docs/V12_RESULTS.md)：v11 与 v12-Modern 完整评测报告、八模型演进与 Qwen2.5-32B 盲测分析
+- [docs/V11_PLAN.md](docs/V11_PLAN.md)：v11 MI300X 192GB 升级计划（句内平仄、词牌谱、32B/70B 裁判对齐与 GRPO）
+- [docs/V10_PLAN.md](docs/V10_PLAN.md) 与 [docs/V10_PROGRESS.md](docs/V10_PROGRESS.md)：v10 六主线工程计划与训练记录
 - [docs/V9_PLAN.md](docs/V9_PLAN.md) 与 [docs/V9_PROGRESS.md](docs/V9_PROGRESS.md)：平水韵校准与约束解码 v1
-- [docs/blind_ab_v9_vs_v10.md](docs/blind_ab_v9_vs_v10.md)：`v9` 与 `v10_sm_hq` 20 组盲测对照
+- 原始评测数据：[v9_to_v12_comparison.json](docs/v9_to_v12_comparison.json) · [qwen32b_showdown.json](docs/qwen32b_showdown.json) · [v12_pretrain_metrics.json](docs/v12_pretrain_metrics.json)
 
 ## 协议与数据来源
 

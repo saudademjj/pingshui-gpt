@@ -68,6 +68,27 @@ class TestModelSmoke(unittest.TestCase):
     def test_num_params_positive(self):
         self.assertGreater(self.model.num_params(), 0)
 
+    def test_gqa_forward_and_kv_cache_equivalence(self):
+        gqa_cfg = ModelConfig(
+            vocab_size=64, block_size=24, n_layer=2,
+            n_head=8, n_kv_head=2, n_embd=64, dropout=0.0,
+            use_swiglu=True, use_qk_norm=True,
+        )
+        m = MiniGPT(gqa_cfg).eval()
+        x = torch.randint(0, gqa_cfg.vocab_size, (2, 10))
+        with torch.no_grad():
+            full_logits, _ = m(x)
+            prefix_logits, kvs = m.forward_kv(x[:, :6], past_kvs=None, use_cache=True)
+            self.assertEqual(kvs[0][0].shape[1], 2)  # KV cache stores n_kv_head heads
+            step_logits = [prefix_logits]
+            for pos in range(6, 10):
+                lg, kvs = m.forward_kv(x[:, pos:pos + 1], past_kvs=kvs, use_cache=True)
+                step_logits.append(lg)
+            cached_logits = torch.cat(step_logits, dim=1)
+        self.assertTrue(torch.allclose(full_logits, cached_logits, atol=1e-5))
+        out = m.generate(x[:1, :4], max_new_tokens=6, temperature=0.0)
+        self.assertEqual(tuple(out.shape), (1, 10))
+
 
 if __name__ == "__main__":
     unittest.main()

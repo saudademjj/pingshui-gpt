@@ -34,9 +34,10 @@ class ModelConfig:
     use_rope: bool = True        # 旋转位置编码 (RoPE)，替代 learned pos embedding
     use_rmsnorm: bool = True     # RMSNorm，替代 LayerNorm
     rope_base: float = 10000.0   # RoPE 旋转基底
-    # ---- v10 架构升级（默认关闭，保证 v5–v9 ckpt 100% 向后兼容）----
+    # ---- v10/v12 架构升级（默认关闭，保证 v5–v11 ckpt 100% 向后兼容）----
     use_swiglu: bool = False     # SwiGLU 门控前馈网络（同参数量下对小模型更优）
     use_qk_norm: bool = False    # Q/K 逐头 RMSNorm（大 batch bf16 稳训）
+    n_kv_head: int = 0           # GQA KV 头数（0 表示等于 n_head 即标准 MHA，向后兼容）
     # ---- v10 主线 A：格律辅助损失头（默认关闭，向后兼容 v5–v9）----
     use_prosody_head: bool = False   # 是否启用「句末平仄 + 韵部」辅助投影头
     n_rhyme_classes: int = 31        # 平水韵 30 平声韵部 + 0(无/非韵脚)；用 31 类

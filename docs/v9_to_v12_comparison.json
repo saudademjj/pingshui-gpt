@@ -1,0 +1,928 @@
+[
+  {
+    "name": "v9",
+    "ckpt": "checkpoints/mini_gpt_v9.safetensors",
+    "params_m": 5.65,
+    "holdout_ppl": null,
+    "baseline": {
+      "fmt_rate": 0.995,
+      "strict_ge_rate": 0.525,
+      "oor_rate": 0.315,
+      "inner_score": 0.9343,
+      "guping_rate": 0.065,
+      "san_ping_rate": 0.015,
+      "hezhang_rate": 0.005,
+      "avg_ood": 0.0282,
+      "avg_qcjh": 0.822,
+      "avg_r_rule": 0.8214,
+      "unique_rate": 1.0
+    },
+    "ci_baseline": null,
+    "rerank_v3": {
+      "fmt_rate": 1.0,
+      "strict_ge_rate": 1.0,
+      "oor_rate": 0.0,
+      "inner_score": 0.9925,
+      "guping_rate": 0.0375,
+      "san_ping_rate": 0.0,
+      "hezhang_rate": 0.0,
+      "avg_ood": 0.0135,
+      "avg_r_rule": 0.9866
+    },
+    "showcase": {
+      "jinti": [
+        {
+          "fmt": "5jj",
+          "tone": 1,
+          "title": "春风",
+          "text": "新晴花树间，闲步绿萝还。无限游人意，春深自不关。",
+          "strict_ok": true,
+          "inner_score": 1.0,
+          "r_rule": 1.0
+        },
+        {
+          "fmt": "7jj",
+          "tone": 3,
+          "title": "秋夜",
+          "text": "月满秋天露白波，清光耿耿不多多。西南一雁来何处？砧杵无声秋正多。",
+          "strict_ok": false,
+          "inner_score": 1.0,
+          "r_rule": 0.75
+        },
+        {
+          "fmt": "5lv",
+          "tone": 1,
+          "title": "山中",
+          "text": "山中无好人，闲步出谿头。山色连天静，云阴绕石幽。竹风清入户，花露湿归身。更有幽栖处，清商过雪时。",
+          "strict_ok": false,
+          "inner_score": 1.0,
+          "r_rule": 0.671
+        },
+        {
+          "fmt": "7lv",
+          "tone": 3,
+          "title": "登楼",
+          "text": "十二层台一万重，凭栏杆槛看晴峰。水光摇荡清川合，霞影分明碧树重。楚思已愁千里梦，湘魂还逐万重钟。高楼无个登临处，独倚阑干尽日钟。",
+          "strict_ok": false,
+          "inner_score": 1.0,
+          "r_rule": 0.712
+        },
+        {
+          "fmt": "7jj",
+          "tone": 1,
+          "title": "送别",
+          "text": "别君秋泪湿湘袍，不见离肠满楚骚。今日故人同醉后，暮天寒雨独凄凄。",
+          "strict_ok": false,
+          "inner_score": 1.0,
+          "r_rule": 0.665
+        },
+        {
+          "fmt": "5lv",
+          "tone": 3,
+          "title": "孤舟",
+          "text": "江路出柴扉，风沙半未归。暮帆天外阔，秋草渡间稀。旅雁无成叫，离人不敢非。孤吟一杯酒，为尔驻光辉。",
+          "strict_ok": true,
+          "inner_score": 0.938,
+          "r_rule": 0.95
+        }
+      ],
+      "ci": []
+    },
+    "elapsed_s": 47.1
+  },
+  {
+    "name": "v10_sm_hq",
+    "ckpt": "checkpoints/v10_sm_hq.safetensors",
+    "params_m": 29.39,
+    "holdout_ppl": 37.24,
+    "baseline": {
+      "fmt_rate": 0.995,
+      "strict_ge_rate": 0.72,
+      "oor_rate": 0.155,
+      "inner_score": 0.9296,
+      "guping_rate": 0.08,
+      "san_ping_rate": 0.01,
+      "hezhang_rate": 0.0,
+      "avg_ood": 0.0253,
+      "avg_qcjh": 0.812,
+      "avg_r_rule": 0.8698,
+      "unique_rate": 1.0
+    },
+    "ci_baseline": {
+      "ci_exact_rate": 0.0312,
+      "ci_score": 0.5642,
+      "ci_ood": 0.0183,
+      "ci_unique_rate": 1.0
+    },
+    "rerank_v3": {
+      "fmt_rate": 1.0,
+      "strict_ge_rate": 1.0,
+      "oor_rate": 0.0,
+      "inner_score": 0.9985,
+      "guping_rate": 0.0,
+      "san_ping_rate": 0.0,
+      "hezhang_rate": 0.0,
+      "avg_ood": 0.0099,
+      "avg_r_rule": 0.9893
+    },
+    "showcase": {
+      "jinti": [
+        {
+          "fmt": "5jj",
+          "tone": 1,
+          "title": "春风",
+          "text": "东君着意忙，飞来一阵狂。柳梢如有泪，吹向杏花香。",
+          "strict_ok": true,
+          "inner_score": 0.375,
+          "r_rule": 0.875
+        },
+        {
+          "fmt": "7jj",
+          "tone": 3,
+          "title": "秋夜",
+          "text": "玉宇无尘月自明，一年长是客中情。寒更不禁霜霰作，梦到江湖听雁声。",
+          "strict_ok": true,
+          "inner_score": 0.917,
+          "r_rule": 0.983
+        },
+        {
+          "fmt": "5lv",
+          "tone": 1,
+          "title": "山中",
+          "text": "幽人爱古琴，未尽一生心。老去唯思静，年来只为阴。山高秋更冷，水落夜常深。无事不堪听，松风自满琴。",
+          "strict_ok": false,
+          "inner_score": 1.0,
+          "r_rule": 0.75
+        },
+        {
+          "fmt": "7lv",
+          "tone": 3,
+          "title": "登楼",
+          "text": "万里风烟满目愁，一身长是客西楼。千年江上江东日，万里云边塞北秋。江汉去帆无限意，关山回首自堪愁。人生会见何时定，且醉樽前强举头。",
+          "strict_ok": false,
+          "inner_score": 1.0,
+          "r_rule": 0.75
+        },
+        {
+          "fmt": "7jj",
+          "tone": 1,
+          "title": "送别",
+          "text": "故人相忆向南州，一望长江万里秋。遥想西轩无限事，不堪归梦入扬州。",
+          "strict_ok": false,
+          "inner_score": 1.0,
+          "r_rule": 0.75
+        },
+        {
+          "fmt": "5lv",
+          "tone": 3,
+          "title": "孤舟",
+          "text": "万里一扁舟，寒江一叶浮。客愁如水急，天地共云浮。山色秋分外，波光夜见头。无人识真静，自是自由不。",
+          "strict_ok": false,
+          "inner_score": 0.757,
+          "r_rule": 0.702
+        }
+      ],
+      "ci": [
+        {
+          "cipai": "浣溪沙",
+          "title": "春风",
+          "text": "暖日融和暖，飞来一片轻阴。小槽犹带燕脂滑，新乳尚粘莺齿嫩，薄云低护晚楼深。玉人闲立画屏阴。",
+          "exact": false,
+          "ci_score": 0.758
+        },
+        {
+          "cipai": "水调歌头",
+          "title": "明月",
+          "text": "玉宇万古，一洗尽氛埃。中间不受尘累，坐上独能佳哉。我辈胸次九有八，与君高会合三台。一言不尽，万事到头都来。",
+          "exact": false,
+          "ci_score": 0.234
+        },
+        {
+          "cipai": "蝶恋花",
+          "title": "落花",
+          "text": "一曲春愁无限情。泪粉轻盈，不觉眉尖皱。愁红暗翠添离恨。断肠人去何时见。泪眼相逢。莫遣春风，别后伤心处。不因循环为身累。梦魂飞绕湘江水。",
+          "exact": false,
+          "ci_score": 0.917
+        },
+        {
+          "cipai": "鹧鸪天",
+          "title": "秋夜",
+          "text": "玉钩新画卷帘栊，一枕轻凉酒半醺。万里西风江上路，十年归梦浙中云。红尘北陌无人到，明月西楼自酒分。莫问南来行李事，且将心事与谁分。",
+          "exact": false,
+          "ci_score": 0.777
+        }
+      ]
+    },
+    "elapsed_s": 100.2
+  },
+  {
+    "name": "v11_sm_dpo",
+    "ckpt": "checkpoints/v11/v11_sm_dpo.safetensors",
+    "params_m": 29.39,
+    "holdout_ppl": 43.81,
+    "baseline": {
+      "fmt_rate": 1.0,
+      "strict_ge_rate": 0.76,
+      "oor_rate": 0.035,
+      "inner_score": 0.8697,
+      "guping_rate": 0.035,
+      "san_ping_rate": 0.0,
+      "hezhang_rate": 0.0,
+      "avg_ood": 0.0265,
+      "avg_qcjh": 0.928,
+      "avg_r_rule": 0.8862,
+      "unique_rate": 1.0
+    },
+    "ci_baseline": {
+      "ci_exact_rate": 0.125,
+      "ci_score": 0.7356,
+      "ci_ood": 0.0272,
+      "ci_unique_rate": 1.0
+    },
+    "rerank_v3": null,
+    "showcase": {
+      "jinti": [
+        {
+          "fmt": "5jj",
+          "tone": 1,
+          "title": "春风",
+          "text": "回塘一梦休。黄鹂花雨愁，飞不到芳洲。不是无情者，春风自在愁。",
+          "strict_ok": false,
+          "inner_score": 0.0,
+          "r_rule": 0.52
+        },
+        {
+          "fmt": "7jj",
+          "tone": 3,
+          "title": "秋夜",
+          "text": "玉宇空寒梦未收，一帘风雨客江楼。不堪吹彻无人会，月到云端冷澹流。",
+          "strict_ok": true,
+          "inner_score": 1.0,
+          "r_rule": 0.95
+        },
+        {
+          "fmt": "5lv",
+          "tone": 1,
+          "title": "山中",
+          "text": "幽怀得尽穷。寒江一叶动。老不受尘累，坐与白鸥同。山影参差翠，云踪断续风。无人识闲处，松菊自春融。",
+          "strict_ok": false,
+          "inner_score": 0.315,
+          "r_rule": 0.613
+        },
+        {
+          "fmt": "7lv",
+          "tone": 3,
+          "title": "登楼",
+          "text": "徙倚空城望眼开，西风吹帽客尘埃。千山不尽江东去，万里无情马上来。落日楼高秋色远，西风雁字故书哀。人间会有真消得，且醉江山一笑咍。",
+          "strict_ok": true,
+          "inner_score": 1.0,
+          "r_rule": 0.988
+        },
+        {
+          "fmt": "7jj",
+          "tone": 1,
+          "title": "送别",
+          "text": "离魂空绕九江回，一叶轻舟水际来。不忍相看江上月，桂花香里雪声开。",
+          "strict_ok": true,
+          "inner_score": 1.0,
+          "r_rule": 1.0
+        },
+        {
+          "fmt": "5lv",
+          "tone": 3,
+          "title": "孤舟",
+          "text": "终夜一灯幽。无机任运浮，有志任沉浮。不复江湖兴，空惊岁月流。云飞知己影，山合识吾忧。自笑忘机者，无心任去留。",
+          "strict_ok": false,
+          "inner_score": 0.0,
+          "r_rule": 0.5
+        }
+      ],
+      "ci": [
+        {
+          "cipai": "浣溪沙",
+          "title": "春风",
+          "text": "玉笋新抽粉箨飞。一枝斜插水边篱。不堪吹送江东日，犹有残花次第归。别后音书无雁到，梦回香雾隔年期。小楼南北西池北，应为梅开首重吹。",
+          "exact": false,
+          "ci_score": 0.721
+        },
+        {
+          "cipai": "水调歌头",
+          "title": "明月",
+          "text": "玉宇晓生，初度玉津楼。中有高楼、千里共横秋。一带山河清绝，万顷波涛渺渺，无处不风流。客鬓自堪笑，人世几扁舟。对黄花，浑欲舞，奈淹留。何时同倚，醉吟空在玉搔头。万里西江烟水，十里南楼风月，千古此情不。莫问平生事，犹自有云浮",
+          "exact": false,
+          "ci_score": 0.92
+        },
+        {
+          "cipai": "蝶恋花",
+          "title": "落花",
+          "text": "一曲春愁无数。玉枕罗屏，梦断香犹度。画阑红雨空千古。旧情重见归何许。芳草连天无数处。杨柳青青，依旧烟波路。断魂归后成何句。暮云飞不知何处。",
+          "exact": false,
+          "ci_score": 0.929
+        },
+        {
+          "cipai": "鹧鸪天",
+          "title": "秋夜",
+          "text": "斗鸭香寒，露华清洗晓光残。冰盘影度梅花月，玉骨心清水墨寒。人静处，酒阑干。玉箫声断一声看。年年此际相思处，月淡云深不忍看。",
+          "exact": false,
+          "ci_score": 0.909
+        }
+      ]
+    },
+    "elapsed_s": 53.5
+  },
+  {
+    "name": "v11_sm_grpo",
+    "ckpt": "checkpoints/v11/v11_sm_grpo.safetensors",
+    "params_m": 29.39,
+    "holdout_ppl": 45.27,
+    "baseline": {
+      "fmt_rate": 1.0,
+      "strict_ge_rate": 0.935,
+      "oor_rate": 0.01,
+      "inner_score": 0.9982,
+      "guping_rate": 0.005,
+      "san_ping_rate": 0.0,
+      "hezhang_rate": 0.0,
+      "avg_ood": 0.0055,
+      "avg_qcjh": 0.996,
+      "avg_r_rule": 0.9795,
+      "unique_rate": 1.0
+    },
+    "ci_baseline": {
+      "ci_exact_rate": 0.1875,
+      "ci_score": 0.7774,
+      "ci_ood": 0.0119,
+      "ci_unique_rate": 1.0
+    },
+    "rerank_v3": {
+      "fmt_rate": 1.0,
+      "strict_ge_rate": 1.0,
+      "oor_rate": 0.0,
+      "inner_score": 1.0,
+      "guping_rate": 0.0,
+      "san_ping_rate": 0.0,
+      "hezhang_rate": 0.0,
+      "avg_ood": 0.0005,
+      "avg_r_rule": 0.9997
+    },
+    "showcase": {
+      "jinti": [
+        {
+          "fmt": "5jj",
+          "tone": 1,
+          "title": "春风",
+          "text": "江云一叶秋，山月为谁愁。莫是无心者，相思江水流。",
+          "strict_ok": true,
+          "inner_score": 1.0,
+          "r_rule": 1.0
+        },
+        {
+          "fmt": "7jj",
+          "tone": 3,
+          "title": "秋夜",
+          "text": "一水空山月未收，一天风露已多愁。不堪西上无人会，月到云头更未周。",
+          "strict_ok": true,
+          "inner_score": 1.0,
+          "r_rule": 1.0
+        },
+        {
+          "fmt": "5lv",
+          "tone": 1,
+          "title": "山中",
+          "text": "无尘可得收，终日倚松愁。老不如山事，年来付水流。不堪云外路，长自月边楼。莫怪无人会，松风自可秋。",
+          "strict_ok": true,
+          "inner_score": 1.0,
+          "r_rule": 1.0
+        },
+        {
+          "fmt": "7lv",
+          "tone": 3,
+          "title": "登楼",
+          "text": "曾向空城望一州，西楼长是为人愁。烟霞不复江东路，山水无情水上流。红叶自吟无处所，白云相伴自夷犹。此心莫问西楼月，且向云间与我游。",
+          "strict_ok": true,
+          "inner_score": 1.0,
+          "r_rule": 1.0
+        },
+        {
+          "fmt": "7jj",
+          "tone": 1,
+          "title": "送别",
+          "text": "孤云空谷水悠悠，一叶轻舟去不收。莫是相思无处著，月华清更满江流。",
+          "strict_ok": true,
+          "inner_score": 1.0,
+          "r_rule": 1.0
+        },
+        {
+          "fmt": "5lv",
+          "tone": 3,
+          "title": "孤舟",
+          "text": "江月照人愁，无情不自由。一生如水上，相见是春秋。山影随波远，云飞出树幽。无人知此意，长欲对江流。",
+          "strict_ok": true,
+          "inner_score": 1.0,
+          "r_rule": 1.0
+        }
+      ],
+      "ci": [
+        {
+          "cipai": "浣溪沙",
+          "title": "春风",
+          "text": "一曲新词满国歌。西楼月挂水云何。不堪相见复谁何。山色与人俱澹泊，江流无语自清波。莫悲幽咽怨偏多。",
+          "exact": true,
+          "ci_score": 1.0
+        },
+        {
+          "cipai": "水调歌头",
+          "title": "明月",
+          "text": "玉宇晓，霜露净无尘，吹彻九秋深。万里西风江上，千古此心心。我发苍然处，高兴浩难斟。一笑不忘酒，四海自知音。坐中客，成此意，莫登临。此生休念，天地悠远亦何心。且向东篱同醉，不待西山南海，吾愿已如今。莫忘此时意，同醉百年斟。",
+          "exact": false,
+          "ci_score": 0.814
+        },
+        {
+          "cipai": "蝶恋花",
+          "title": "落花",
+          "text": "一水空山无尽。玉树疏枝，影落寒溪上。不为江鸥同冷赏。归心已逐云飞往。芳草无情空断响。流水何年，人在烟波上。不见归舟闲未肯。暮云飞不知何处。",
+          "exact": false,
+          "ci_score": 0.929
+        },
+        {
+          "cipai": "鹧鸪天",
+          "title": "秋夜",
+          "text": "玉宇空寒影自流，一时人世此生浮。不堪云水无情外，且看霜花得意留。知有酒，莫悠头。从教心事自夷犹。此身何处无消息，且向云山最上头。",
+          "exact": true,
+          "ci_score": 1.0
+        }
+      ]
+    },
+    "elapsed_s": 102.6
+  },
+  {
+    "name": "v12_modern_base",
+    "ckpt": "checkpoints/v12/v12_modern_100m_base.safetensors",
+    "params_m": 103.16,
+    "holdout_ppl": 34.83,
+    "baseline": {
+      "fmt_rate": 0.995,
+      "strict_ge_rate": 0.495,
+      "oor_rate": 0.245,
+      "inner_score": 0.8682,
+      "guping_rate": 0.085,
+      "san_ping_rate": 0.045,
+      "hezhang_rate": 0.0,
+      "avg_ood": 0.0238,
+      "avg_qcjh": 0.828,
+      "avg_r_rule": 0.8051,
+      "unique_rate": 1.0
+    },
+    "ci_baseline": {
+      "ci_exact_rate": 0.1094,
+      "ci_score": 0.7096,
+      "ci_ood": 0.015,
+      "ci_unique_rate": 1.0
+    },
+    "rerank_v3": null,
+    "showcase": {
+      "jinti": [
+        {
+          "fmt": "5jj",
+          "tone": 1,
+          "title": "春风",
+          "text": "春风吹人心，昨夜还如旧。莫吹杨柳枝，吹向江南柳。",
+          "strict_ok": false,
+          "inner_score": 0.5,
+          "r_rule": 0.65
+        },
+        {
+          "fmt": "7jj",
+          "tone": 3,
+          "title": "秋夜",
+          "text": "一枕芭蕉叶上声，西风庭院欲三更。寒蛩似有悲秋事，不到秋来听未成。",
+          "strict_ok": true,
+          "inner_score": 1.0,
+          "r_rule": 0.975
+        },
+        {
+          "fmt": "5lv",
+          "tone": 1,
+          "title": "山中",
+          "text": "山中多古迹，无语伴幽人。静夜泉声细，闲轩草色新。花残莺度雨，树老鹤巢云。独步山中坐，心闲自可亲。",
+          "strict_ok": false,
+          "inner_score": 1.0,
+          "r_rule": 0.69
+        },
+        {
+          "fmt": "7lv",
+          "tone": 3,
+          "title": "登楼",
+          "text": "万里乾坤入望中，一身犹自客西风。烟霞不改江湖外，山水无情日月同。草木尽枯秋色里，乾坤独立夕阳中。人间何处堪容足，身在天涯指顾中。",
+          "strict_ok": false,
+          "inner_score": 1.0,
+          "r_rule": 0.75
+        },
+        {
+          "fmt": "7jj",
+          "tone": 1,
+          "title": "送别",
+          "text": "离歌一曲惨离声，花落春山柳不青。明日相逢江上路，回看水阔又天平。",
+          "strict_ok": false,
+          "inner_score": 1.0,
+          "r_rule": 0.665
+        },
+        {
+          "fmt": "5lv",
+          "tone": 3,
+          "title": "孤舟",
+          "text": "孤棹系寒漪，萧萧芦叶悲。船多收钓处，人独倚篷时。山色秋分冷，波光夜渺弥。无人识闲趣，长笛倚楼吹。",
+          "strict_ok": true,
+          "inner_score": 0.938,
+          "r_rule": 0.89
+        }
+      ],
+      "ci": [
+        {
+          "cipai": "浣溪沙",
+          "title": "春风",
+          "text": "桃李争先傍短墙。一年长是为多忙。看梅不似去年香。山色与人浑未识，江流入梦倍相忘。从今日日更何妨。",
+          "exact": true,
+          "ci_score": 1.0
+        },
+        {
+          "cipai": "水调歌头",
+          "title": "明月",
+          "text": "中秋好，三五共婵娟。长是今宵如昼，满意说无缘。天净银蟾高挂，云淡玉钩微挂，人在广寒仙。不见今宵好，明夜已婵娟。问嫦娥，曾共我，两婵娟。谁念今夕何夕，清影正团圆。拟唤姮娥为伴，来作广寒宫殿，长对玉壶天。举酒望青海，不尽欲无",
+          "exact": false,
+          "ci_score": 0.852
+        },
+        {
+          "cipai": "蝶恋花",
+          "title": "落花",
+          "text": "绿遍池塘春草路。一枕梦回，不觉芳菲度。愁红暗翠来何处。断桥流水天无数。门掩落花闲处去。啼鸟声中，人与春相妒。一曲阑干风日暮。落红不扫愁无数。",
+          "exact": true,
+          "ci_score": 1.0
+        },
+        {
+          "cipai": "鹧鸪天",
+          "title": "秋夜",
+          "text": "玉宇沉沉，疏星淡火冷相催。冰轮碾上金波细，银汉漫漫银浪来。人静夜，漏初回。玉楼风静月徘徊。年年此际今宵见，不见姮娥醉到杯。",
+          "exact": false,
+          "ci_score": 0.909
+        }
+      ]
+    },
+    "elapsed_s": 101.3
+  },
+  {
+    "name": "v12_modern_hq",
+    "ckpt": "checkpoints/v12/v12_modern_100m_hq.safetensors",
+    "params_m": 103.16,
+    "holdout_ppl": 30.91,
+    "baseline": {
+      "fmt_rate": 1.0,
+      "strict_ge_rate": 0.64,
+      "oor_rate": 0.195,
+      "inner_score": 0.9243,
+      "guping_rate": 0.085,
+      "san_ping_rate": 0.02,
+      "hezhang_rate": 0.0,
+      "avg_ood": 0.0228,
+      "avg_qcjh": 0.824,
+      "avg_r_rule": 0.8538,
+      "unique_rate": 1.0
+    },
+    "ci_baseline": {
+      "ci_exact_rate": 0.125,
+      "ci_score": 0.7248,
+      "ci_ood": 0.0176,
+      "ci_unique_rate": 1.0
+    },
+    "rerank_v3": null,
+    "showcase": {
+      "jinti": [
+        {
+          "fmt": "5jj",
+          "tone": 1,
+          "title": "春风",
+          "text": "春风吹人心，昨夜还故园。莫吹杨柳枝，吹作江南浑。",
+          "strict_ok": false,
+          "inner_score": 0.375,
+          "r_rule": 0.625
+        },
+        {
+          "fmt": "7jj",
+          "tone": 3,
+          "title": "秋夜",
+          "text": "一枕芭蕉叶上声，西风吹雨到天明。不知何处无秋思，又见新添白发生。",
+          "strict_ok": true,
+          "inner_score": 1.0,
+          "r_rule": 1.0
+        },
+        {
+          "fmt": "5lv",
+          "tone": 1,
+          "title": "山中",
+          "text": "山中春已归，又见一年迟。老去唯思睡，人间不记碁。花开花更落，鸟啄草常危。无事长闲坐，心闲自可知。",
+          "strict_ok": false,
+          "inner_score": 1.0,
+          "r_rule": 0.731
+        },
+        {
+          "fmt": "7lv",
+          "tone": 3,
+          "title": "登楼",
+          "text": "万里长江一望间，倚楼长是见家山。烟霞不改江东老，天地无情日月闲。欲雨北风吹雁信，乍晴南浦隔鸥湾。人生会面难如此，且醉樽前强破颜。",
+          "strict_ok": true,
+          "inner_score": 1.0,
+          "r_rule": 0.962
+        },
+        {
+          "fmt": "7jj",
+          "tone": 1,
+          "title": "送别",
+          "text": "离歌一曲惨离襟，酒尽樽空恨不深。明日相思江上路，春风杨柳正关心。",
+          "strict_ok": true,
+          "inner_score": 1.0,
+          "r_rule": 0.915
+        },
+        {
+          "fmt": "5lv",
+          "tone": 3,
+          "title": "孤舟",
+          "text": "孤棹寄沧洲，凄凉芦荻秋。水村渔火起，烟渚雁声愁。山色随高下，波光任去留。无人不堪处，独立思悠悠。",
+          "strict_ok": true,
+          "inner_score": 0.938,
+          "r_rule": 0.89
+        }
+      ],
+      "ci": [
+        {
+          "cipai": "浣溪沙",
+          "title": "春风",
+          "text": "暖日烘帘暖欲飞。一杯相属莫多违。看梅不饮竟谁归。醉到花前须强笑，欢余酒后要传衣。从教人道减年姿。",
+          "exact": true,
+          "ci_score": 1.0
+        },
+        {
+          "cipai": "水调歌头",
+          "title": "明月",
+          "text": "中秋好，三五共婵娟。长是今宵如昼，满意说无缘。天外高低素影，云里分明素魄，玉宇迥凝烟。此景今何夕，难会却因缘。共婵娟，相见也，两婵娟。谁念欢娱乐事，一饮百杯千。我是人生离合，且向今宵一醉，莫问几何天。此地皆长久，不似少年",
+          "exact": false,
+          "ci_score": 0.852
+        },
+        {
+          "cipai": "蝶恋花",
+          "title": "落花",
+          "text": "绿遍高枝，独占春光早。红粉不如妆面好。可怜风韵天然妙。当年玉手栽培地，只恐金刀裁翦缀。不信今朝，已与南枝亚。一点芳心谁复见。东风吹恨桃花尽。",
+          "exact": false,
+          "ci_score": 0.805
+        },
+        {
+          "cipai": "鹧鸪天",
+          "title": "秋夜",
+          "text": "玉宇沉沉，疏星淡火两相催。不知何处楼中月，照我尊前笑口开。人易老，事难谐。人心常苦一时猜。今宵最好看明月，直到晓窗高处来。",
+          "exact": false,
+          "ci_score": 0.909
+        }
+      ]
+    },
+    "elapsed_s": 100.5
+  },
+  {
+    "name": "v12_modern_dpo",
+    "ckpt": "checkpoints/v12/v12_modern_100m_dpo.safetensors",
+    "params_m": 103.16,
+    "holdout_ppl": 33.5,
+    "baseline": {
+      "fmt_rate": 1.0,
+      "strict_ge_rate": 0.85,
+      "oor_rate": 0.045,
+      "inner_score": 0.9661,
+      "guping_rate": 0.065,
+      "san_ping_rate": 0.0,
+      "hezhang_rate": 0.0,
+      "avg_ood": 0.0265,
+      "avg_qcjh": 0.866,
+      "avg_r_rule": 0.9173,
+      "unique_rate": 1.0
+    },
+    "ci_baseline": {
+      "ci_exact_rate": 0.1406,
+      "ci_score": 0.7661,
+      "ci_ood": 0.0193,
+      "ci_unique_rate": 1.0
+    },
+    "rerank_v3": null,
+    "showcase": {
+      "jinti": [
+        {
+          "fmt": "5jj",
+          "tone": 1,
+          "title": "春风",
+          "text": "丝丝柳絮轻，昨夜一番晴。惆怅春归去，江云不计程。",
+          "strict_ok": true,
+          "inner_score": 1.0,
+          "r_rule": 0.94
+        },
+        {
+          "fmt": "7jj",
+          "tone": 3,
+          "title": "秋夜",
+          "text": "斗转参斜漏未残，一池明月浸栏干。寒砧吹落江南雁，不到愁肠也自宽。",
+          "strict_ok": true,
+          "inner_score": 1.0,
+          "r_rule": 0.915
+        },
+        {
+          "fmt": "5lv",
+          "tone": 1,
+          "title": "山中",
+          "text": "幽怀可共论。泉来花坞冷，云在竹门寒。坐久尘机息，吟余齿颊干。静中知物理，清处入诗端。何日重来此，相看说岁寒。",
+          "strict_ok": false,
+          "inner_score": 0.0,
+          "r_rule": 0.473
+        },
+        {
+          "fmt": "7lv",
+          "tone": 3,
+          "title": "登楼",
+          "text": "徙倚危栏思渺然，一川风雨送归船。烟笼树杪浮沧海，山拥云端入暝天。江汉双星秋浩荡，关河万里思茫然。此身何处无消息，且置闲愁一酒边。",
+          "strict_ok": false,
+          "inner_score": 1.0,
+          "r_rule": 0.678
+        },
+        {
+          "fmt": "7jj",
+          "tone": 1,
+          "title": "送别",
+          "text": "离亭折柳问春衣，杨叶风中客未归。明日相思江上路，海棠花谢雨霏微。",
+          "strict_ok": true,
+          "inner_score": 1.0,
+          "r_rule": 0.94
+        },
+        {
+          "fmt": "5lv",
+          "tone": 3,
+          "title": "孤舟",
+          "text": "孤棹一枝笻，寒江暮霭浓。断鸿投急濑，归鸟背危峰。山色秋逾翠，渔歌晚更舂。无人识闲趣，幽思自堪钟。",
+          "strict_ok": true,
+          "inner_score": 0.938,
+          "r_rule": 0.89
+        }
+      ],
+      "ci": [
+        {
+          "cipai": "浣溪沙",
+          "title": "春风",
+          "text": "桃李争妍暖欲飞。一年心事有谁知。燕楼吹絮雨丝丝。山色不随人去远，江流长与水流迟。东风杨柳自垂垂。",
+          "exact": true,
+          "ci_score": 1.0
+        },
+        {
+          "cipai": "水调歌头",
+          "title": "明月",
+          "text": "曾照古人影，飞来一天庭。千里相思无路，惟有白鸥盟。我辈何须惊怪，世事谁能料理，只合付长鲸。且共看山影，来往任浮生。且留连，频宴赏，莫辞觥。倚栏一笑，人世自古复谁明。直待明年此会，不管风波千里，无路隔蓬瀛。老子旧狂客，何苦",
+          "exact": false,
+          "ci_score": 0.955
+        },
+        {
+          "cipai": "蝶恋花",
+          "title": "落花",
+          "text": "绿遍池塘。一片轻烟，不见飞来往。几许伤春无限思。东风只解吹人泪。燕子楼高无处问。红日长时，又是黄昏近。不道断魂何处问。满庭芳草空愁恨。",
+          "exact": false,
+          "ci_score": 0.917
+        },
+        {
+          "cipai": "鹧鸪天",
+          "title": "秋夜",
+          "text": "玉宇沉沉，疏星淡火两相催。不知今夕何时节，正在瑶池第一杯。人易老，事难谐。黄花香处雁声哀。年年好个中秋节，须著姮娥醉玉罍。",
+          "exact": false,
+          "ci_score": 0.909
+        }
+      ]
+    },
+    "elapsed_s": 101.7
+  },
+  {
+    "name": "v12_modern_grpo",
+    "ckpt": "checkpoints/v12/v12_modern_100m_grpo.safetensors",
+    "params_m": 103.16,
+    "holdout_ppl": 35.75,
+    "baseline": {
+      "fmt_rate": 1.0,
+      "strict_ge_rate": 0.895,
+      "oor_rate": 0.02,
+      "inner_score": 0.9895,
+      "guping_rate": 0.015,
+      "san_ping_rate": 0.0,
+      "hezhang_rate": 0.0,
+      "avg_ood": 0.0083,
+      "avg_qcjh": 0.97,
+      "avg_r_rule": 0.9613,
+      "unique_rate": 1.0
+    },
+    "ci_baseline": {
+      "ci_exact_rate": 0.2656,
+      "ci_score": 0.7877,
+      "ci_ood": 0.0108,
+      "ci_unique_rate": 1.0
+    },
+    "rerank_v3": {
+      "fmt_rate": 1.0,
+      "strict_ge_rate": 1.0,
+      "oor_rate": 0.0,
+      "inner_score": 1.0,
+      "guping_rate": 0.0,
+      "san_ping_rate": 0.0,
+      "hezhang_rate": 0.0,
+      "avg_ood": 0.0021,
+      "avg_r_rule": 0.9988
+    },
+    "showcase": {
+      "jinti": [
+        {
+          "fmt": "5jj",
+          "tone": 1,
+          "title": "春风",
+          "text": "无心可自知，何处是花枝。莫向深山里，春风无不吹。",
+          "strict_ok": true,
+          "inner_score": 1.0,
+          "r_rule": 1.0
+        },
+        {
+          "fmt": "7jj",
+          "tone": 3,
+          "title": "秋夜",
+          "text": "一曲新愁满太清，西风吹雁又关情。不知何处无人在，山影秋空月正明。",
+          "strict_ok": true,
+          "inner_score": 1.0,
+          "r_rule": 1.0
+        },
+        {
+          "fmt": "5lv",
+          "tone": 1,
+          "title": "山中",
+          "text": "幽怀可共寻，何处一身心。静夜泉千古，清秋月几岑。山空秋更冷，云尽暮常阴。无复尘中客，相看自短吟。",
+          "strict_ok": true,
+          "inner_score": 1.0,
+          "r_rule": 0.981
+        },
+        {
+          "fmt": "7lv",
+          "tone": 3,
+          "title": "登楼",
+          "text": "万里空飞无尽云，一身长在水中分。寒山似向背人去，野色不随孤鸟闻。江汉自高秋色迥，关河长久客心分。此时心绪何穷尽，更待天西日未曛。",
+          "strict_ok": false,
+          "inner_score": 1.0,
+          "r_rule": 0.75
+        },
+        {
+          "fmt": "7jj",
+          "tone": 1,
+          "title": "送别",
+          "text": "故人相遇总成非，莫恨长江水不飞。明日西风无限好，不须回首恋庭闱。",
+          "strict_ok": true,
+          "inner_score": 1.0,
+          "r_rule": 0.975
+        },
+        {
+          "fmt": "5lv",
+          "tone": 3,
+          "title": "孤舟",
+          "text": "回首一长吟，凄凉岁月深。江湖如许事，天地独无心。山影秋何在，梅花晚更侵。孤舟不堪处，愁绝暮云阴。",
+          "strict_ok": true,
+          "inner_score": 0.938,
+          "r_rule": 0.988
+        }
+      ],
+      "ci": [
+        {
+          "cipai": "浣溪沙",
+          "title": "春风",
+          "text": "桃李争妍暖欲飞。一年心事有谁知。不堪重上小楼危。山色淡供歌舞地，江流平展画图时。莫教心事更分离。",
+          "exact": true,
+          "ci_score": 1.0
+        },
+        {
+          "cipai": "水调歌头",
+          "title": "明月",
+          "text": "玉宇，万里一飞来。故人何事，相思千里共徘徊。不见山阴溪上，谁伴酒船横笛，无语自裴回。回首故园梦，云雨亦悠哉。问何时，成底事，只空罍。不堪岁晚，依然心在郁孤台。应记西湖歌舞，犹忆南楼风月，相对且徘徊。莫是无情者，不去自徘徊",
+          "exact": false,
+          "ci_score": 0.886
+        },
+        {
+          "cipai": "蝶恋花",
+          "title": "落花",
+          "text": "绿水池塘，一片轻烟，不见飞来鹭。几许画阑红照暮。山长水远迷归路。欲问谁能知此意，莫把闲愁，对酒成诗句。不是无憀刚自苦。满庭风叶飞红雨。",
+          "exact": false,
+          "ci_score": 0.917
+        },
+        {
+          "cipai": "鹧鸪天",
+          "title": "秋夜",
+          "text": "玉宇沉沉，疏星淡火两相临。不知何处风吹下，更有清光到我心。人静里，月平深。一尊聊复散愁襟。明朝莫放灯花落，怕见秋云点此音。",
+          "exact": false,
+          "ci_score": 0.909
+        }
+      ]
+    },
+    "elapsed_s": 188.5
+  }
+]

@@ -206,22 +206,22 @@ def build_architecture(lang: str, mode: str) -> str:
     W, H = 960, 296
     c = RoughCanvas(W, H, bg=t["bg"], seed=101)
 
-    title = "Pingshui-GPT v10 Architecture" if lang == "en" else "Pingshui-GPT v10 架构"
+    title = "Pingshui-GPT v11 / v12-Modern Architecture" if lang == "en" else "Pingshui-GPT v11 / v12-Modern 架构"
     c.text(48, 52, title, fill=t["ink"], size=18, weight=700)
 
     if lang == "en":
         nodes = [
-            ("Prefix Tokens", ["[FMT]  5jj · 7jj · 5lv · 7lv · ci", "[TONE] 4 tone patterns", "[TITLE] topic / [CIPAI]"], False),
-            ("MiniGPT  29.4M", ["10L · 8H · 448D · ctx 256", "RoPE · RMSNorm · SwiGLU", "QK-Norm · Prosody Head"], True),
-            ("Pingshui Decode", ["8,079-char static table", "First-line rhyme lock", "Polyphone intersection"], False),
-            ("Multi-Dim Rerank", ["Logic mutex check", "31 synonym fields", "Bigram OOD · Structure"], False),
+            ("Prefix Tokens", ["[FMT] 5jj · 7jj · 5lv · 7lv · ci", "[TONE] 4 tone patterns", "[TITLE] · [CIPAI] 16 forms"], False),
+            ("Backbone 29M / 103M", ["v11: 10L · 8H · 448D · ctx 256", "v12: 18L · 16Q:4KV · 704D", "RoPE · SwiGLU · QK-Norm"], True),
+            ("DPO + GRPO Align", ["30K+ pairs · 32B/70B judge", "Multi-step GRPO (mu=2)", "Inner-tone & Cipai reward"], False),
+            ("Decode v3 + Rerank", ["8,079-char Pingshui table", "2/4/6 inner tone · 0 sanping", "100% strict · OOD 0.0005"], False),
         ]
     else:
         nodes = [
-            ("条件前缀", ["[FMT] 五绝 / 七绝 / 五律 / 七律", "[TONE] 平仄四谱", "[TITLE] 诗题 · [CIPAI] 词牌"], False),
-            ("MiniGPT  29.4M", ["10层 · 8头 · 448维 · ctx 256", "RoPE · RMSNorm · SwiGLU", "QK-Norm · 格律辅助头"], True),
-            ("平水韵约束解码", ["8,079 字静态平水韵表", "首句韵部预定 + 交集锁韵", "多音字候选集 + 阶梯兜底"], False),
-            ("多维重排序", ["昼夜 / 晴雨 / 季节一致", "31 语义场合掌检测", "雅俗 OOD · 起承转合"], False),
+            ("条件前缀", ["[FMT] 五绝/七绝/五律/七律/词", "[TONE] 平仄四谱", "[TITLE] 诗题 · [CIPAI] 16词牌"], False),
+            ("主干 29M / 103M", ["v11: 10层 · 8头 · 448维", "v12: 18层 · 16Q:4KV · 704维", "RoPE · SwiGLU · Muon"], True),
+            ("DPO + GRPO 对齐", ["30K+ 偏好对 · 大模型裁判", "多步 GRPO (mu=2)", "句内平仄与词牌复合奖励"], False),
+            ("约束解码 v3 + 重排", ["8,079 字静态平水韵表", "句内 2/4/6 平仄 · 零三平调", "100% 合律 · OOD 0.0005"], False),
         ]
 
     box_w = 196
@@ -251,31 +251,34 @@ def build_architecture(lang: str, mode: str) -> str:
 
 
 # =============================================================================
-# Chart 2: Star-History Style Hand-Drawn Scaling Curve (v9 vs v10)
+# Chart 2: Star-History Style Hand-Drawn Scaling Curve (v9 -> v10 -> v12-Modern)
 # =============================================================================
 def build_scaling(lang: str, mode: str) -> str:
     t = THEMES[mode]
-    W, H = 960, 400
+    W, H = 960, 416
     c = RoughCanvas(W, H, bg=t["bg"], seed=202)
 
-    title = "Validation Loss vs. Model Size" if lang == "en" else "参数量与验证集 Loss"
+    title = "Scaling & WSD Annealing (v9 -> v12-Modern)" if lang == "en" else "参数扩展与 WSD 退火曲线（v9 → v12-Modern）"
     c.text(48, 52, title, fill=t["ink"], size=18, weight=700)
 
     # Legend (top-right, minimal, no box)
-    lx = 608
-    c.rough_line(lx, 46, lx + 28, 46, stroke=t["neutral_stroke"], sw=2.4, dash="6 4")
-    c.text(lx + 36, 51, "v9 · 4.07M chars" if lang == "en" else "v9 · 407 万字", fill=t["muted"], size=13, weight=500)
-    lx2 = 776
-    c.rough_line(lx2, 46, lx2 + 28, 46, stroke=t["accent"], sw=2.6)
-    c.text(lx2 + 36, 51, "v10 · 22.33M chars" if lang == "en" else "v10 · 2,233 万字", fill=t["accent"], size=13, weight=600)
+    lx1 = 480
+    c.rough_line(lx1, 46, lx1 + 24, 46, stroke=t["neutral_stroke"], sw=2.2, dash="6 4")
+    c.text(lx1 + 32, 51, "v9 · 4.07M" if lang == "en" else "v9 · 407万字", fill=t["muted"], size=12, weight=500)
+    lx2 = 608
+    c.rough_line(lx2, 46, lx2 + 24, 46, stroke=t["ink"], sw=2.2)
+    c.text(lx2 + 32, 51, "v10 AdamW" if lang == "en" else "v10 AdamW", fill=t["ink"], size=12, weight=500)
+    lx3 = 736
+    c.rough_line(lx3, 46, lx3 + 24, 46, stroke=t["accent"], sw=2.6)
+    c.text(lx3 + 32, 51, "v12 Muon+GQA+WSD", fill=t["accent"], size=12, weight=600)
 
     # Plot area (4px grid)
-    px0, py0 = 88, 92
-    pw, ph = 816, 236
+    px0, py0 = 88, 96
+    pw, ph = 816, 244
     px1, py1 = px0 + pw, py0 + ph
 
-    x_min, x_max = 0.0, 50.0
-    y_min, y_max = 3.58, 3.84
+    x_min, x_max = 0.0, 112.0
+    y_min, y_max = 3.35, 3.85
 
     def sx(v: float) -> float:
         return px0 + (v - x_min) / (x_max - x_min) * pw
@@ -284,78 +287,91 @@ def build_scaling(lang: str, mode: str) -> str:
         return py1 - (v - y_min) / (y_max - y_min) * ph
 
     # Horizontal grid + Y ticks
-    for yv in (3.60, 3.65, 3.70, 3.75, 3.80):
+    for yv in (3.40, 3.50, 3.60, 3.70, 3.80):
         yy = sy(yv)
         c.rough_line(px0, yy, px1, yy, stroke=t["grid"], sw=1.1, roughness=0.6, double=False)
         c.text(px0 - 12, yy + 4, f"{yv:.2f}", fill=t["muted"], size=12, anchor="end")
 
     # X ticks
-    for xv in (0, 10, 20, 30, 40, 50):
+    for xv in (0, 20, 40, 60, 80, 100):
         xx = sx(xv)
         c.rough_line(xx, py1, xx, py1 + 6, stroke=t["axis"], sw=1.4, roughness=0.4, double=False)
         c.text(xx, py1 + 24, f"{xv}M", fill=t["muted"], size=12, anchor="middle")
 
-    # Hand-drawn L-axes (classic Star History axes)
+    # Hand-drawn L-axes
     c.rough_line(px0, py0, px0, py1, stroke=t["axis"], sw=2.0, roughness=1.0)
     c.rough_line(px0, py1, px1, py1, stroke=t["axis"], sw=2.0, roughness=1.0)
 
     # Axis labels
     c.text(px0 + pw / 2, H - 16, "Parameters" if lang == "en" else "模型参数量", fill=t["muted"], size=13, weight=500, anchor="middle")
-    c.text(px0, py0 - 12, "Loss (lower is better)" if lang == "en" else "Loss（越低越好）", fill=t["muted"], size=12, weight=500)
+    c.text(px0, py0 - 12, "Holdout Loss (lower is better)" if lang == "en" else "验证集 Loss（越低越好）", fill=t["muted"], size=12, weight=500)
 
-    # Series 1: v9 (4.07M chars) — neutral grey dashed rough curve
-    v9_data = [(5.65, 3.7590, "v9_base 5.65M"), (7.90, 3.8003, "v9_mid"), (14.30, 3.8001, "v9_deep 14.3M")]
-    v9_pts = [(sx(x), sy(y)) for x, y, _ in v9_data]
-    c.rough_polyline(v9_pts, stroke=t["neutral_stroke"], sw=2.4, roughness=1.1, dash="7 5")
-    for (x, y, lb), (cx, cy) in zip(v9_data, v9_pts):
-        c.rough_circle(cx, cy, 5.0, stroke=t["neutral_stroke"], fill=t["bg"], sw=2.0)
-        if x == 5.65:
-            c.text(cx + 8, cy + 16, "v9_base (3.759)", fill=t["muted"], size=12)
-        elif x == 14.30:
-            c.text(cx + 10, cy - 8, "v9_deep (3.800)", fill=t["muted"], size=12)
+    # Series 1: v9 (4.07M chars) — neutral dashed
+    v9_data = [(5.65, 3.7590), (7.90, 3.8003), (14.30, 3.8001)]
+    v9_pts = [(sx(x), sy(y)) for x, y in v9_data]
+    c.rough_polyline(v9_pts, stroke=t["neutral_stroke"], sw=2.2, roughness=1.0, dash="6 4")
+    for cx, cy in v9_pts:
+        c.rough_circle(cx, cy, 4.5, stroke=t["neutral_stroke"], fill=t["bg"], sw=1.8)
+    c.text(sx(14.30) + 10, sy(3.8001) + 4, "v9_deep · 3.800", fill=t["muted"], size=12)
+    c.text(sx(5.65) + 8, sy(3.7590) + 18, "v9_base · 3.759", fill=t["muted"], size=12)
 
-    # Series 2: v10 (22.33M chars) — single accent solid rough curve
+    # Series 2: v10 AdamW (22.33M chars) — neutral dark solid
     v10_data = [(18.45, 3.7003), (29.39, 3.6699), (46.06, 3.6767)]
     v10_pts = [(sx(x), sy(y)) for x, y in v10_data]
-    c.rough_polyline(v10_pts, stroke=t["accent"], sw=2.8, roughness=1.1)
-    for (x, y), (cx, cy) in zip(v10_data, v10_pts):
-        is_best = (x == 29.39)
-        c.rough_circle(cx, cy, 6.5 if is_best else 5.0, stroke=t["accent"], fill=t["accent"] if is_best else t["bg"], sw=2.2)
+    c.rough_polyline(v10_pts, stroke=t["ink"], sw=2.4, roughness=1.0)
+    for idx, (cx, cy) in enumerate(v10_pts):
+        c.rough_circle(cx, cy, 5.0, stroke=t["ink"], fill=t["bg"], sw=2.0)
 
-    # Labels for v10 points (well-spaced)
-    c.text(sx(18.45), sy(3.7003) - 14, "v10_s · 3.700", fill=t["muted"], size=12, anchor="middle")
-    c.text(sx(29.39) + 12, sy(3.6699) - 12, "v10_sm · 3.670 (PPL 39.25)", fill=t["accent"], size=13, weight=700)
-    c.text(sx(46.06) - 8, sy(3.6767) - 14, "v10_m · 3.677", fill=t["muted"], size=12, anchor="end")
+    # v10 HQ vertical drop
+    hq10_x, hq10_y = sx(29.39), sy(3.6162)
+    c.rough_line(sx(29.39), sy(3.6699) + 6, hq10_x, hq10_y - 6, stroke=t["ink"], sw=1.6, dash="4 4", double=False)
+    c.rough_circle(hq10_x, hq10_y, 5.5, stroke=t["ink"], fill=t["ink"], sw=2.0)
 
-    # HQ fine-tuned holdout point connected vertically
-    hq_x, hq_y = sx(29.39), sy(3.6162)
-    c.rough_line(sx(29.39), sy(3.6699) + 7, hq_x, hq_y - 7, stroke=t["accent"], sw=1.8, dash="4 4", double=False)
-    c.rough_circle(hq_x, hq_y, 6.5, stroke=t["accent"], fill=t["accent"], sw=2.2)
-    hq_label = "v10_sm_hq Holdout · 3.616 (PPL 37.20)" if lang == "en" else "v10_sm_hq Holdout · 3.616 (PPL 37.20)"
-    c.text(hq_x + 14, hq_y + 4, hq_label, fill=t["accent"], size=13, weight=700)
+    c.text(sx(29.39), sy(3.6699) - 12, "v10_sm · 3.670", fill=t["ink"], size=12, weight=600, anchor="middle")
+    c.text(sx(46.06) + 10, sy(3.6767) + 4, "v10_m · 3.677 (AdamW wall)" if lang == "en" else "v10_m · 3.677（AdamW 瓶颈）", fill=t["muted"], size=12)
+    c.text(hq10_x + 12, hq10_y + 18, "v10_sm_hq · 3.616 (PPL 37.2)", fill=t["ink"], size=12, weight=600)
+
+    # Series 3: v12-Modern (103.16M, Muon + GQA + Z-Loss + WSD + EMA) — single accent
+    v12_base_x, v12_base_y = sx(103.16), sy(3.5430)
+    v12_hq_x, v12_hq_y = sx(103.16), sy(3.4051)
+    c.rough_line(sx(29.39) + 6, sy(3.6699) + 2, v12_base_x - 6, v12_base_y - 2, stroke=t["accent"], sw=2.4, dash="7 5", roughness=0.9)
+    c.rough_line(v12_base_x, v12_base_y + 7, v12_hq_x, v12_hq_y - 7, stroke=t["accent"], sw=2.6, roughness=0.7)
+    c.rough_circle(v12_base_x, v12_base_y, 6.0, stroke=t["accent"], fill=t["bg"], sw=2.2)
+    c.rough_circle(v12_hq_x, v12_hq_y, 7.0, stroke=t["accent"], fill=t["accent"], sw=2.2)
+
+    c.text(v12_base_x - 14, v12_base_y + 18, "v12_base (103.2M) · 3.543 (PPL 34.6)", fill=t["accent"], size=12, weight=600, anchor="end")
+    c.text(v12_hq_x - 14, v12_hq_y + 4, "v12_hq + EMA · 3.405 (PPL 30.1)", fill=t["accent"], size=13, weight=700, anchor="end")
 
     return c.render()
 
 
 # =============================================================================
-# Chart 3: Star-History Style Hand-Drawn Bar Benchmark (v9 vs v10_sm_hq)
+# Chart 3: Star-History Style Hand-Drawn Bar Benchmark (v10/v11/v12 vs Qwen2.5-32B)
 # =============================================================================
 def build_benchmark(lang: str, mode: str) -> str:
     t = THEMES[mode]
-    W, H = 960, 400
+    W, H = 960, 424
     c = RoughCanvas(W, H, bg=t["bg"], seed=303)
 
-    title = "Strict Pingshui Prosody: v9 vs. v10_sm_hq" if lang == "en" else "平水韵严口径评测：v9 vs. v10_sm_hq"
-    c.text(48, 52, title, fill=t["ink"], size=18, weight=700)
+    title = "Unconstrained Baseline: Pingshui-GPT vs. Qwen2.5-32B" if lang == "en" else "无约束直出评测：Pingshui-GPT vs. Qwen2.5-32B"
+    c.text(48, 44, title, fill=t["ink"], size=18, weight=700)
 
-    # Legend (top-right)
-    c.rough_rect(648, 36, 16, 16, stroke=t["neutral_stroke"], fill=t["bg"], sw=1.5, roughness=0.6, r=2, hachure=t["neutral_fill"], hachure_gap=5)
-    c.text(672, 49, "v9 (5.65M)", fill=t["muted"], size=13, weight=500)
-    c.rough_rect(772, 36, 16, 16, stroke=t["accent"], fill=t["accent_soft"], sw=1.6, roughness=0.6, r=2, hachure=t["accent"], hachure_gap=5)
-    c.text(796, 49, "v10_sm_hq (29.4M)", fill=t["accent"], size=13, weight=600)
+    # Legend row cleanly below title (strict 4px multiples)
+    legend_y = 76
+    items = [
+        ("Qwen2.5-32B (32.8B)", t["neutral_stroke"], t["bg"], "", t["muted"], 500),
+        ("v10_sm_hq (29.4M)", t["ink"], t["bg"], t["neutral_fill"], t["muted"], 500),
+        ("v11_sm_grpo (29.4M)", t["accent"], t["accent_soft"], t["accent"], t["accent"], 700),
+        ("v12_modern_grpo (103.2M)", t["accent"], t["accent"], "", t["accent"], 700),
+    ]
+    lx = 48
+    for label, st, fl, hc, tc, wt in items:
+        c.rough_rect(lx, legend_y - 12, 16, 16, stroke=st, fill=fl, sw=1.5, roughness=0.5, r=2, hachure=hc, hachure_gap=5)
+        c.text(lx + 24, legend_y + 1, label, fill=tc, size=12, weight=wt)
+        lx += 220
 
-    px0, py0 = 88, 96
-    pw, ph = 816, 224
+    px0, py0 = 80, 116
+    pw, ph = 832, 224
     px1, py1 = px0 + pw, py0 + ph
 
     def sy(pct: float) -> float:
@@ -372,41 +388,47 @@ def build_benchmark(lang: str, mode: str) -> str:
 
     if lang == "en":
         groups = [
-            ("Baseline\nStrict Prosody ↑", 55.0, 75.0),
-            ("Baseline\nOut-of-Rhyme ↓", 27.5, 5.0),
-            ("Constrained\nStrict Prosody ↑", 97.5, 100.0),
-            ("Rerank (N=5)\nStrict Prosody ↑", 100.0, 100.0),
+            ("Strict Prosody ↑", [52.0, 72.0, 93.5, 89.5]),
+            ("Inner-Line Tone ↑", [84.7, 93.0, 99.8, 99.0]),
+            ("Out-of-Rhyme ↓", [41.0, 15.5, 1.0, 2.0]),
+            ("Composite R_rule ↑", [75.2, 87.0, 98.0, 96.1]),
         ]
     else:
         groups = [
-            ("Baseline 直出\n严口径合律 ↑", 55.0, 75.0),
-            ("Baseline 直出\n严口径出韵 ↓", 27.5, 5.0),
-            ("约束解码\n严口径合律 ↑", 97.5, 100.0),
-            ("多维重排序 (N=5)\n严口径合律 ↑", 100.0, 100.0),
+            ("严口径合律 ↑", [52.0, 72.0, 93.5, 89.5]),
+            ("句内平仄 ↑", [84.7, 93.0, 99.8, 99.0]),
+            ("严口径出韵 ↓", [41.0, 15.5, 1.0, 2.0]),
+            ("综合规则分 ↑", [75.2, 87.0, 98.0, 96.1]),
         ]
 
     n = len(groups)
     slot = pw / n
-    bar_w = 56
-    bar_gap = 16
+    bar_w = 34
+    bar_gap = 8
+    total_gw = 4 * bar_w + 3 * bar_gap
 
-    for i, (label, v9, v10) in enumerate(groups):
+    bar_styles = [
+        (t["neutral_stroke"], t["bg"], "", t["muted"], 500),
+        (t["ink"], t["bg"], t["neutral_fill"], t["muted"], 600),
+        (t["accent"], t["accent_soft"], t["accent"], t["accent"], 700),
+        (t["accent"], t["accent"], "", t["accent"], 700),
+    ]
+
+    for i, (label, vals) in enumerate(groups):
         cx = px0 + slot * (i + 0.5)
-        x9 = cx - bar_gap / 2 - bar_w
-        x10 = cx + bar_gap / 2
+        gx0 = cx - total_gw / 2
 
-        h9 = (v9 / 100.0) * ph
-        h10 = (v10 / 100.0) * ph
+        for j, val in enumerate(vals):
+            bx = gx0 + j * (bar_w + bar_gap)
+            bh = max(3.0, (val / 100.0) * ph)
+            st, fl, hc, tc, wt = bar_styles[j]
+            c.rough_rect(bx, py1 - bh, bar_w, bh, stroke=st, fill=fl, sw=1.7, roughness=0.8, r=2, hachure=hc, hachure_gap=6.5)
+            c.text(bx + bar_w / 2, py1 - bh - 8, f"{val:.1f}", fill=tc, size=11, weight=wt, anchor="middle")
 
-        c.rough_rect(x9, py1 - h9, bar_w, h9, stroke=t["neutral_stroke"], fill=t["bg"], sw=1.8, roughness=0.9, r=2, hachure=t["neutral_fill"], hachure_gap=7.5)
-        c.rough_rect(x10, py1 - h10, bar_w, h10, stroke=t["accent"], fill=t["accent_soft"], sw=2.0, roughness=0.9, r=2, hachure=t["accent"], hachure_gap=7.5)
+        c.text(cx, py1 + 28, label, fill=t["ink"], size=13, weight=600, anchor="middle")
 
-        c.text(x9 + bar_w / 2, py1 - h9 - 8, f"{v9:.1f}%", fill=t["muted"], size=12, weight=600, anchor="middle")
-        c.text(x10 + bar_w / 2, py1 - h10 - 8, f"{v10:.1f}%", fill=t["accent"], size=12, weight=700, anchor="middle")
-
-        lines = label.split("\n")
-        for li, ltxt in enumerate(lines):
-            c.text(cx, py1 + 24 + li * 18, ltxt, fill=t["ink"] if li == 0 else t["muted"], size=12, weight=500 if li == 0 else 400, anchor="middle")
+    foot = "All metrics measured without decoding constraints (docs/v9_to_v12_comparison.json & qwen32b_showdown.json)" if lang == "en" else "全部指标均为无约束直出基线（见 docs/v9_to_v12_comparison.json 与 qwen32b_showdown.json）"
+    c.text(px0, H - 16, foot, fill=t["muted"], size=11, weight=400)
 
     return c.render()
 
@@ -425,33 +447,33 @@ def build_social_preview() -> str:
     # Left column: Title, crisp technical line, 3 key numbers (no slogan, no nested cards)
     lx = 88
     c.text(lx, 176, "Pingshui-GPT", fill=t["ink"], size=56, weight=700)
-    c.text(lx, 232, "29.4M character-level Chinese poetry GPT", fill=t["muted"], size=22, weight=400)
-    c.text(lx, 268, "RoPE · RMSNorm · SwiGLU · QK-Norm · Pingshui Decode", fill=t["muted"], size=18, weight=400)
+    c.text(lx, 232, "Chinese classical poetry GPT (29.4M / 103.2M)", fill=t["muted"], size=22, weight=400)
+    c.text(lx, 268, "RoPE · SwiGLU · QK-Norm · GQA · Muon · GRPO", fill=t["muted"], size=18, weight=400)
 
     # Divider stroke
-    c.rough_line(lx, 320, lx + 480, 320, stroke=t["grid"], sw=1.6, roughness=0.7, double=False)
+    c.rough_line(lx, 320, lx + 512, 320, stroke=t["grid"], sw=1.6, roughness=0.7, double=False)
 
     # 3 metric columns (flat, pure typography + spacing)
     metrics = [
-        ("29.4M", "Parameters"),
-        ("320,756", "Training Poems"),
-        ("100%", "Strict Prosody"),
+        ("93.5%", "Unconstrained Prosody"),
+        ("100%", "Decode v3 + Rerank"),
+        ("30.1", "v12 Holdout PPL"),
     ]
     for i, (num, label) in enumerate(metrics):
-        mx = lx + i * 172
-        c.text(mx, 396, num, fill=t["accent"] if i == 2 else t["ink"], size=34, weight=700)
-        c.text(mx, 428, label, fill=t["muted"], size=15, weight=400)
+        mx = lx + i * 180
+        c.text(mx, 396, num, fill=t["accent"] if i == 0 else t["ink"], size=34, weight=700)
+        c.text(mx, 428, label, fill=t["muted"], size=14, weight=400)
 
     # Minimal bottom-left repo path
     c.text(lx, 548, "github.com/saudademjj/pingshui-gpt", fill=t["muted"], size=16, weight=500)
 
-    # Right column: Compact Star-History style rough scaling plot (real v9/v10 numbers)
+    # Right column: Compact Star-History style rough scaling plot (real v9/v10/v12 numbers)
     px0, py0 = 688, 148
     pw, ph = 496, 336
     px1, py1 = px0 + pw, py0 + ph
 
-    x_min, x_max = 0.0, 50.0
-    y_min, y_max = 3.58, 3.84
+    x_min, x_max = 0.0, 112.0
+    y_min, y_max = 3.35, 3.85
 
     def sx(v: float) -> float:
         return px0 + (v - x_min) / (x_max - x_min) * pw
@@ -459,14 +481,14 @@ def build_social_preview() -> str:
     def sy(v: float) -> float:
         return py1 - (v - y_min) / (y_max - y_min) * ph
 
-    c.text(px0, py0 - 20, "Validation Loss vs. Parameters", fill=t["ink"], size=18, weight=700)
+    c.text(px0, py0 - 20, "Holdout Loss: v9 -> v10 -> v12-Modern", fill=t["ink"], size=18, weight=700)
 
-    for yv in (3.60, 3.65, 3.70, 3.75, 3.80):
+    for yv in (3.40, 3.50, 3.60, 3.70, 3.80):
         yy = sy(yv)
         c.rough_line(px0, yy, px1, yy, stroke=t["grid"], sw=1.1, roughness=0.5, double=False)
         c.text(px0 - 12, yy + 5, f"{yv:.2f}", fill=t["muted"], size=13, anchor="end")
 
-    for xv in (0, 10, 20, 30, 40, 50):
+    for xv in (0, 20, 40, 60, 80, 100):
         xx = sx(xv)
         c.rough_line(xx, py1, xx, py1 + 6, stroke=t["axis"], sw=1.5, roughness=0.4, double=False)
         c.text(xx, py1 + 28, f"{xv}M", fill=t["muted"], size=13, anchor="middle")
@@ -476,23 +498,31 @@ def build_social_preview() -> str:
 
     # v9 curve
     v9_pts = [(sx(5.65), sy(3.7590)), (sx(7.90), sy(3.8003)), (sx(14.30), sy(3.8001))]
-    c.rough_polyline(v9_pts, stroke=t["neutral_stroke"], sw=2.6, roughness=1.1, dash="7 5")
+    c.rough_polyline(v9_pts, stroke=t["neutral_stroke"], sw=2.4, roughness=1.0, dash="6 4")
     for cx, cy in v9_pts:
-        c.rough_circle(cx, cy, 5.5, stroke=t["neutral_stroke"], fill=t["bg"], sw=2.0)
-    c.text(sx(14.30) + 12, sy(3.8001) + 4, "v9 · 4.07M chars", fill=t["muted"], size=13, weight=500)
+        c.rough_circle(cx, cy, 5.0, stroke=t["neutral_stroke"], fill=t["bg"], sw=1.8)
+    c.text(sx(14.30) + 12, sy(3.8001) + 4, "v9 · 3.800", fill=t["muted"], size=13, weight=500)
 
     # v10 curve
     v10_pts = [(sx(18.45), sy(3.7003)), (sx(29.39), sy(3.6699)), (sx(46.06), sy(3.6767))]
-    c.rough_polyline(v10_pts, stroke=t["accent"], sw=3.0, roughness=1.1)
-    for idx, (cx, cy) in enumerate(v10_pts):
-        is_best = idx == 1
-        c.rough_circle(cx, cy, 7.0 if is_best else 5.5, stroke=t["accent"], fill=t["accent"] if is_best else t["bg"], sw=2.2)
+    c.rough_polyline(v10_pts, stroke=t["ink"], sw=2.6, roughness=1.0)
+    for cx, cy in v10_pts:
+        c.rough_circle(cx, cy, 5.5, stroke=t["ink"], fill=t["bg"], sw=2.0)
 
-    hq_x, hq_y = sx(29.39), sy(3.6162)
-    c.rough_line(sx(29.39), sy(3.6699) + 8, hq_x, hq_y - 8, stroke=t["accent"], sw=2.0, dash="4 4", double=False)
-    c.rough_circle(hq_x, hq_y, 7.0, stroke=t["accent"], fill=t["accent"], sw=2.2)
-    c.text(sx(29.39) + 14, sy(3.6699) - 14, "v10_sm · PPL 39.25", fill=t["accent"], size=14, weight=700)
-    c.text(hq_x + 14, hq_y + 5, "v10_sm_hq · PPL 37.20", fill=t["accent"], size=14, weight=700)
+    hq10_x, hq10_y = sx(29.39), sy(3.6162)
+    c.rough_line(sx(29.39), sy(3.6699) + 7, hq10_x, hq10_y - 7, stroke=t["ink"], sw=1.8, dash="4 4", double=False)
+    c.rough_circle(hq10_x, hq10_y, 6.0, stroke=t["ink"], fill=t["ink"], sw=2.0)
+    c.text(hq10_x + 4, hq10_y + 24, "v10_sm_hq · PPL 37.2", fill=t["ink"], size=13, weight=600)
+
+    # v12-Modern Muon+GQA+WSD drop
+    v12_bx, v12_by = sx(103.16), sy(3.5430)
+    v12_hx, v12_hy = sx(103.16), sy(3.4051)
+    c.rough_line(sx(29.39) + 7, sy(3.6699) + 2, v12_bx - 7, v12_by - 2, stroke=t["accent"], sw=2.6, dash="7 5", roughness=0.9)
+    c.rough_line(v12_bx, v12_by + 7, v12_hx, v12_hy - 7, stroke=t["accent"], sw=2.8, roughness=0.7)
+    c.rough_circle(v12_bx, v12_by, 6.5, stroke=t["accent"], fill=t["bg"], sw=2.2)
+    c.rough_circle(v12_hx, v12_hy, 7.5, stroke=t["accent"], fill=t["accent"], sw=2.2)
+    c.text(v12_bx - 14, v12_by + 20, "v12_base · PPL 34.6", fill=t["accent"], size=13, weight=600, anchor="end")
+    c.text(v12_hx - 14, v12_hy + 5, "v12_hq+EMA · PPL 30.1", fill=t["accent"], size=14, weight=700, anchor="end")
 
     return c.render()
 

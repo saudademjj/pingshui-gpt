@@ -65,10 +65,15 @@ _state = {
 def _detect_version(ckpt: dict, mcfg: ModelConfig, use_format_tokens: bool) -> str:
     """根据 checkpoint 元信息推断模型版本号。
 
-    优先使用 checkpoint 内的 ``variant`` 字段（如 ``v9_base``/``v7_longctx``），
+    优先使用结构特征（如 v12 GQA）与 checkpoint 内的 ``variant`` 字段，
     否则根据结构特征回退判断。
     """
     variant = str(ckpt.get("variant") or "")
+    n_kv = getattr(mcfg, "n_kv_head", 0) or 0
+    if variant.startswith("v12") or (n_kv > 0 and n_kv != mcfg.n_head):
+        return "v12"
+    if variant.startswith("v11"):
+        return "v11"
     if variant.startswith("v10"):
         return "v10"
     if variant.startswith("v9"):
@@ -111,8 +116,8 @@ def load_model_once(ckpt_path: str, tok_path: str):
         _state["use_tone_tokens"] = all(tok in tokenizer.stoi for tok in TONE_TOKEN_MAP.values())
         _state["use_title_slot"] = TITLE_SEP_TOKEN in tokenizer.stoi
         _state["version"] = _detect_version(ckpt, mcfg, _state["use_format_tokens"])
-        # v9/v10：加载平水韵表并预计算约束解码所需的词表掩码（用于格律约束生成）
-        if _state["version"] in ("v9", "v10"):
+        # v9–v12：加载平水韵表并预计算约束解码所需的词表掩码（用于格律约束生成）
+        if _state["version"] in ("v9", "v10", "v11", "v12"):
             try:
                 from pingshui import PingshuiTable
                 from constrained_decode import VocabMasks
@@ -226,7 +231,7 @@ class FavoriteRequest(BaseModel):
     client_id: Optional[str] = Field(None, max_length=64)
 
 
-app = FastAPI(title="Mini-GPT Poetry", version="v9")
+app = FastAPI(title="Mini-GPT Poetry", version="v12")
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -237,6 +242,10 @@ app.add_middleware(
 
 def _default_ckpt_and_tok() -> tuple[str, str]:
     candidates = [
+        ("checkpoints/v12_modern_100m_grpo.safetensors", "checkpoints/tokenizer_v10.json"),
+        ("checkpoints/v12/v12_modern_100m_grpo.safetensors", "checkpoints/tokenizer_v10.json"),
+        ("checkpoints/v11_sm_grpo.safetensors", "checkpoints/tokenizer_v10.json"),
+        ("checkpoints/v11/v11_sm_grpo.safetensors", "checkpoints/tokenizer_v10.json"),
         ("checkpoints/v10_sm_hq.safetensors", "checkpoints/tokenizer_v10.json"),
         ("checkpoints/v10_sm_hq.pt", "checkpoints/tokenizer_v10.json"),
         ("checkpoints/v10/v10_sm_hq.pt", "checkpoints/tokenizer_v10.json"),
@@ -246,7 +255,7 @@ def _default_ckpt_and_tok() -> tuple[str, str]:
     for c, t in candidates:
         if os.path.exists(c) and os.path.exists(t):
             return c, t
-    return candidates[0]
+    return ("checkpoints/v11_sm_grpo.safetensors", "checkpoints/tokenizer_v10.json")
 
 
 @app.on_event("startup")
@@ -281,6 +290,7 @@ def info():
         "params_M": round(_state["model"].num_params() / 1e6, 2),
         "n_layer": mcfg.n_layer,
         "n_head": mcfg.n_head,
+        "n_kv_head": getattr(mcfg, "n_kv_head", 0) or mcfg.n_head,
         "n_embd": mcfg.n_embd,
         "block_size": mcfg.block_size,
         "vocab_size": mcfg.vocab_size,
@@ -322,7 +332,7 @@ def generate(req: GenerateRequest, request: Request):
 
     version = _state["version"]
     use_constrained = (
-        version in ("v9", "v10") and req.constrained and req.format
+        version in ("v9", "v10", "v11", "v12") and req.constrained and req.format
         and _state.get("masks") is not None and _state.get("pingshui") is not None
     )
 

@@ -335,7 +335,7 @@ def main() -> None:
         out_path,
         metadata={
             "model_config": json.dumps(asdict(mcfg), ensure_ascii=False, separators=(",", ":")),
-            "variant": "v11_sm_grpo",
+            "variant": out_path.stem or "v11_sm_grpo",
             "step": str(args.steps),
             "val_loss": str(ckpt.get("val_loss", "")),
         },

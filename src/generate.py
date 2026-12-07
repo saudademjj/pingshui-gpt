@@ -81,6 +81,10 @@ def _resolve_default_paths(ckpt_arg: str | None, tok_arg: str | None, fallback_c
         ckpt_path = ckpt_arg
     else:
         for cand in (
+            "checkpoints/v12_modern_100m_grpo.safetensors",
+            "checkpoints/v12/v12_modern_100m_grpo.safetensors",
+            "checkpoints/v11_sm_grpo.safetensors",
+            "checkpoints/v11/v11_sm_grpo.safetensors",
             "checkpoints/v10_sm_hq.safetensors",
             "checkpoints/v10_sm_hq.pt",
             "checkpoints/v10/v10_sm_hq.pt",
@@ -92,7 +96,7 @@ def _resolve_default_paths(ckpt_arg: str | None, tok_arg: str | None, fallback_c
                 ckpt_path = cand
                 break
         else:
-            ckpt_path = "checkpoints/v10_sm_hq.safetensors"
+            ckpt_path = "checkpoints/v11_sm_grpo.safetensors"
 
     if tok_arg:
         tok_path = tok_arg
@@ -100,7 +104,7 @@ def _resolve_default_paths(ckpt_arg: str | None, tok_arg: str | None, fallback_c
         name = os.path.basename(ckpt_path)
         parent = os.path.dirname(ckpt_path) or "checkpoints"
         candidates = []
-        if "v10" in ckpt_path:
+        if any(tag in ckpt_path for tag in ("v12", "v11", "v10")):
             candidates += ["checkpoints/tokenizer_v10.json", os.path.join(parent, "tokenizer_v10.json")]
         elif "v9" in name:
             candidates += ["checkpoints/tokenizer_v9.json", os.path.join(parent, "tokenizer_v9.json")]

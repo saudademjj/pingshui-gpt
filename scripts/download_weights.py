@@ -2,10 +2,10 @@
 """Download pre-trained Pingshui-GPT checkpoints from GitHub Releases or Hugging Face Hub.
 
 Usage:
-    python scripts/download_weights.py                  # Default: GitHub Releases (v10_sm_hq.pt)
-    python scripts/download_weights.py --source hf      # Download from Hugging Face Hub
-    python scripts/download_weights.py --all            # Download v10_sm_hq, v10_sm_dpo, and v9
-    python scripts/download_weights.py --model v9       # Download a specific checkpoint
+    python scripts/download_weights.py                        # Default: v11_sm_grpo.safetensors (29.4M, 115 MB)
+    python scripts/download_weights.py --model v12_modern_grpo  # Flagship 103.2M GQA+Muon+GRPO (404 MB)
+    python scripts/download_weights.py --source hf            # Download from Hugging Face Hub
+    python scripts/download_weights.py --all                  # Download all checkpoints
     python scripts/download_weights.py --mirror https://gh-proxy.com/  # Optional proxy prefix
 """
 from __future__ import annotations
@@ -18,24 +18,39 @@ import urllib.request
 from pathlib import Path
 
 REPO = "saudademjj/pingshui-gpt"
-RELEASE_TAG = "v10.0"
-GITHUB_BASE_URL = f"https://github.com/{REPO}/releases/download/{RELEASE_TAG}"
+RELEASE_TAG = "v12.0"
+GITHUB_RELEASE_BASE = f"https://github.com/{REPO}/releases/download"
 HF_REPO = "lixdj/pingshui-gpt"
 
 MODELS: dict[str, dict[str, str]] = {
+    "v11_sm_grpo": {
+        "filename": "v11_sm_grpo.safetensors",
+        "sha256": "d2239cb4a75ac26c092a91bd2c430be60014b660186b71a093672f1d96333b0c",
+        "release_tag": "v12.0",
+        "desc": "v11 prosody champion SafeTensors (29.4M, 115 MB, DPO+GRPO, 93.5% unconstrained strict prosody)",
+    },
+    "v12_modern_grpo": {
+        "filename": "v12_modern_100m_grpo.safetensors",
+        "sha256": "f601e7026227ae06023677421baf9f12cf32771b1b438cae581c69c1bf5113bc",
+        "release_tag": "v12.0",
+        "desc": "v12-Modern flagship SafeTensors (103.2M, 404 MB, GQA+Muon+WSD+GRPO, PPL 35.75, 26.6% exact Song Ci)",
+    },
     "v10_sm_hq": {
         "filename": "v10_sm_hq.safetensors",
         "sha256": "67af82d5ba3e3b58ef3e875327d0832c080fabc97e6993f03d26a6956657d9ec",
-        "desc": "v10 champion SafeTensors (29.4M, SwiGLU+QK-Norm, HQ-finetuned, recommended)",
+        "release_tag": "v10.0",
+        "desc": "v10 SafeTensors baseline (29.4M, 115 MB, SwiGLU+QK-Norm, HQ-finetuned)",
     },
     "v10_sm_dpo": {
         "filename": "v10_sm_dpo.safetensors",
         "sha256": "3b2dab6aac07b63351c2b9e0fe72b69fcced2168a3a1b8a4f52a6b1b850480a4",
+        "release_tag": "v10.0",
         "desc": "v10 DPO-aligned SafeTensors variant (29.4M)",
     },
     "v9": {
         "filename": "mini_gpt_v9.safetensors",
         "sha256": "31deb08fb749fa56ceac216b348ce33139c2e54b3768a53fe15a34a5821e1ad9",
+        "release_tag": "v10.0",
         "desc": "v9 lightweight SafeTensors baseline (5.65M, 23 MB)",
     },
 }
@@ -73,7 +88,8 @@ def download_one(
         hf_endpoint = os.environ.get("HF_ENDPOINT", "https://huggingface.co").rstrip("/")
         url = f"{hf_endpoint}/{HF_REPO}/resolve/main/{filename}"
     else:
-        url = f"{GITHUB_BASE_URL}/{filename}"
+        tag = meta.get("release_tag", RELEASE_TAG)
+        url = f"{GITHUB_RELEASE_BASE}/{tag}/{filename}"
         if mirror:
             url = mirror.rstrip("/") + "/" + url
 
@@ -117,8 +133,8 @@ def main() -> None:
     ap.add_argument(
         "--model",
         choices=list(MODELS.keys()),
-        default="v10_sm_hq",
-        help="Checkpoint to download (default: v10_sm_hq)",
+        default="v11_sm_grpo",
+        help="Checkpoint to download (default: v11_sm_grpo)",
     )
     ap.add_argument("--all", action="store_true", help="Download all checkpoints")
     ap.add_argument(

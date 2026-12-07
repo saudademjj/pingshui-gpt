@@ -1,0 +1,118 @@
+{
+  "name": "Qwen2.5-32B-Instruct",
+  "params_m": 32760.0,
+  "baseline": {
+    "fmt_rate": 0.9,
+    "strict_ge_rate": 0.52,
+    "oor_rate": 0.41,
+    "inner_score": 0.8465,
+    "guping_rate": 0.085,
+    "san_ping_rate": 0.0,
+    "hezhang_rate": 0.005,
+    "avg_ood": 0.0406,
+    "avg_qcjh": 0.708,
+    "avg_r_rule": 0.7523,
+    "unique_rate": 0.985
+  },
+  "ci_baseline": {
+    "ci_exact_rate": 0.5625,
+    "ci_score": 0.8313,
+    "ci_ood": 0.0364,
+    "ci_unique_rate": 1.0
+  },
+  "showcase": {
+    "jinti": [
+      {
+        "fmt": "5jj",
+        "tone": 1,
+        "title": "春风",
+        "text": "春风吹柳绿，花发满园红。江水平如镜，山色有无中。",
+        "strict_ok": true,
+        "inner_score": 0.75,
+        "r_rule": 0.95,
+        "oor": false
+      },
+      {
+        "fmt": "7jj",
+        "tone": 3,
+        "title": "秋夜",
+        "text": "秋风摇叶夜声寒，月映疏桐影未安。露滴空阶添寂寥，星河耿耿思漫漫。",
+        "strict_ok": false,
+        "inner_score": 1.0,
+        "r_rule": 0.75,
+        "oor": false
+      },
+      {
+        "fmt": "5lv",
+        "tone": 1,
+        "title": "山中",
+        "text": "幽径入云深，松声伴鹤吟。泉流穿石急，花落满林棽。日暮岚烟起，风轻鸟语棽。山中多静好，世事少相侵。",
+        "strict_ok": false,
+        "inner_score": 0.82,
+        "r_rule": 0.598,
+        "oor": false
+      },
+      {
+        "fmt": "7lv",
+        "tone": 3,
+        "title": "登楼",
+        "text": "高楼独上意悠悠，万里江天入望收。云卷晴空秋色老，风吹野渡晚潮柔。山川历历皆陈迹，人物纷纷尽过舟。欲寄相思何处是，夕阳西下水东流。",
+        "strict_ok": true,
+        "inner_score": 1.0,
+        "r_rule": 0.988,
+        "oor": false
+      },
+      {
+        "fmt": "7jj",
+        "tone": 1,
+        "title": "送别",
+        "text": "长亭柳色待春深，执手相看泪满襟。此去经年音信杳，月明千里故人心。",
+        "strict_ok": true,
+        "inner_score": 1.0,
+        "r_rule": 0.94,
+        "oor": false
+      },
+      {
+        "fmt": "5lv",
+        "tone": 3,
+        "title": "孤舟",
+        "text": "孤舟横野渡，落日淡江村。风急涛声壮，云低雁影昏。身留天地外，心寄水云根。夜永寒潮上，渔灯一点存。",
+        "strict_ok": true,
+        "inner_score": 1.0,
+        "r_rule": 0.921,
+        "oor": false
+      }
+    ],
+    "ci": [
+      {
+        "cipai": "浣溪沙",
+        "title": "春风",
+        "text": "春风吹面柳含烟，小桥流水绿波间，莺啼花落又经年。醉卧芳茵香未减，梦回幽径月空悬，几多情思寄云边。",
+        "exact": true,
+        "ci_score": 1.0
+      },
+      {
+        "cipai": "水调歌头",
+        "title": "明月",
+        "text": "明月几时有，把酒问青天，不知天上宫阙，今夕是何年，我欲乘风归去，又恐琼楼玉宇，高处不胜寒，起舞弄清影，何似在人间，转朱阁，低绮户，照无眠，不应有恨，何事长向别时圆，人有悲欢离合，月有阴晴圆缺，此事古难全，但愿人长久，千里共婵娟。",
+        "exact": true,
+        "ci_score": 1.0
+      },
+      {
+        "cipai": "蝶恋花",
+        "title": "落花",
+        "text": "落尽残红春不管，燕子归来，满地无人管。小径愔愔芳草远，东风又绿江南岸。独倚危阑凝望眼，泪湿罗衣，心事和谁遣。怊怅年华如梦短，飞花逐水流光转。",
+        "exact": true,
+        "ci_score": 1.0
+      },
+      {
+        "cipai": "鹧鸪天",
+        "title": "秋夜",
+        "text": "秋夜微凉月满轩，露凝霜白草花间。银河横卧星河淡，风过林梢叶语残。思无限，意难传，旧时心事付流年。烛光摇曳人无寐，独对孤灯影自怜。",
+        "exact": true,
+        "ci_score": 1.0
+      }
+    ]
+  },
+  "elapsed_s": 51.3
+}
