@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
-"""Minimal Hugging Face Hub quickstart for Pingshui-GPT (v11 29.4M & v12-Modern 103.2M).
+"""Minimal Hugging Face Hub quickstart for Pingshui-GPT (v11 29.4M through v20-Apex-Ultra 185.1M).
 
 Prerequisites:
     pip install torch huggingface_hub
 
 Usage:
-    python examples/hf_quickstart.py --model v11_sm_grpo --format 7jj --title 秋夜
-    python examples/hf_quickstart.py --model v12_modern_grpo --format ci --cipai 浣溪沙 --title 春风
+    python examples/hf_quickstart.py --model v20_ultra_gspo_r1 --format 7lv --title 登楼
+    python examples/hf_quickstart.py --model v20_ultra_gspo_r1 --format ci --cipai 水调歌头 --title 明月
+    python examples/hf_quickstart.py --model v11_sm_grpo --format 7jj --title 秋夜 --constrained
 """
 from __future__ import annotations
 
@@ -37,6 +38,10 @@ from tokenizer import (
 
 HF_REPO = "lixdj/pingshui-gpt"
 WEIGHT_FILES = {
+    "v20_ultra_gspo_r1": "v20_ultra_gspo_r1.safetensors",
+    "v20_apex_ultra_crown": "v20_apex_ultra_crown.safetensors",
+    "v20_apex_frontier": "v20_apex_frontier.safetensors",
+    "v16_mhc_dapo": "v16_mhc_engram_140m_dapo.safetensors",
     "v11_sm_grpo": "v11_sm_grpo.safetensors",
     "v12_modern_grpo": "v12_modern_100m_grpo.safetensors",
     "v10_sm_hq": "v10_sm_hq.safetensors",

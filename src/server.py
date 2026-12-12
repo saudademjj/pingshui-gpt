@@ -69,7 +69,21 @@ def _detect_version(ckpt: dict, mcfg: ModelConfig, use_format_tokens: bool) -> s
     否则根据结构特征回退判断。
     """
     variant = str(ckpt.get("variant") or "")
+    stage = str(ckpt.get("stage") or "")
     n_kv = getattr(mcfg, "n_kv_head", 0) or 0
+    for tag in ("v20", "v19", "v18", "v17", "v16", "v15", "v14", "v13"):
+        if variant.startswith(tag) or stage.startswith(tag):
+            return tag
+    if getattr(mcfg, "use_mhc", False) and getattr(mcfg, "use_moe", False):
+        return "v20"
+    if getattr(mcfg, "use_mhc", False) or getattr(mcfg, "use_engram", False):
+        return "v16"
+    if getattr(mcfg, "use_moe", False):
+        return "v15"
+    if getattr(mcfg, "use_diff_attn", False):
+        return "v14"
+    if getattr(mcfg, "use_gated_attn", False):
+        return "v13"
     if variant.startswith("v12") or (n_kv > 0 and n_kv != mcfg.n_head):
         return "v12"
     if variant.startswith("v11"):
@@ -116,8 +130,8 @@ def load_model_once(ckpt_path: str, tok_path: str):
         _state["use_tone_tokens"] = all(tok in tokenizer.stoi for tok in TONE_TOKEN_MAP.values())
         _state["use_title_slot"] = TITLE_SEP_TOKEN in tokenizer.stoi
         _state["version"] = _detect_version(ckpt, mcfg, _state["use_format_tokens"])
-        # v9–v12：加载平水韵表并预计算约束解码所需的词表掩码（用于格律约束生成）
-        if _state["version"] in ("v9", "v10", "v11", "v12"):
+        # v9–v20：加载平水韵表并预计算约束解码所需的词表掩码（用于格律约束生成）
+        if _state["version"] in ("v9", "v10", "v11", "v12", "v13", "v14", "v15", "v16", "v17", "v18", "v19", "v20"):
             try:
                 from pingshui import PingshuiTable
                 from constrained_decode import VocabMasks
@@ -242,7 +256,7 @@ def _cors_origins() -> list[str]:
     return [o.strip() for o in raw.split(",") if o.strip()]
 
 
-app = FastAPI(title="Mini-GPT Poetry", version="v12")
+app = FastAPI(title="Mini-GPT Poetry", version="v20")
 _ALLOWED_ORIGINS = _cors_origins()
 if _ALLOWED_ORIGINS:
     app.add_middleware(
@@ -255,6 +269,14 @@ if _ALLOWED_ORIGINS:
 
 def _default_ckpt_and_tok() -> tuple[str, str]:
     candidates = [
+        ("checkpoints/v20_ultra_gspo_r1.safetensors", "checkpoints/tokenizer_v10.json"),
+        ("checkpoints/v20_ultra/v20_ultra_gspo_r1.safetensors", "checkpoints/tokenizer_v10.json"),
+        ("checkpoints/v20_apex_ultra_crown.safetensors", "checkpoints/tokenizer_v10.json"),
+        ("checkpoints/v20_ultra/v20_apex_ultra_crown.safetensors", "checkpoints/tokenizer_v10.json"),
+        ("checkpoints/v20_apex_frontier.safetensors", "checkpoints/tokenizer_v10.json"),
+        ("checkpoints/v20/v20_apex_frontier.safetensors", "checkpoints/tokenizer_v10.json"),
+        ("checkpoints/v16_mhc_engram_140m_dapo.safetensors", "checkpoints/tokenizer_v10.json"),
+        ("checkpoints/v16/v16_mhc_engram_140m_dapo.safetensors", "checkpoints/tokenizer_v10.json"),
         ("checkpoints/v12_modern_100m_grpo.safetensors", "checkpoints/tokenizer_v10.json"),
         ("checkpoints/v12/v12_modern_100m_grpo.safetensors", "checkpoints/tokenizer_v10.json"),
         ("checkpoints/v11_sm_grpo.safetensors", "checkpoints/tokenizer_v10.json"),

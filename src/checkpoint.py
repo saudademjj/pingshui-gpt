@@ -84,7 +84,7 @@ def save_safetensors(
             continue
         seen_ptrs[key] = name
         dt = _TORCH_TO_DTYPE[tensor.dtype]
-        raw = tensor.view(torch.uint8).numpy().tobytes()
+        raw = tensor.reshape(-1).view(torch.uint8).numpy().tobytes()
         end = offset + len(raw)
         header[name] = {"dtype": dt, "shape": list(tensor.shape), "data_offsets": [offset, end]}
         chunks.append(raw)

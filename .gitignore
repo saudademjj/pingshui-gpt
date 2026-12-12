@@ -25,7 +25,21 @@ checkpoints/v9/
 checkpoints/v10/
 checkpoints/v11/
 checkpoints/v12/
+checkpoints/v13/
+checkpoints/v14/
+checkpoints/v15/
+checkpoints/v16/
+checkpoints/v17/
+checkpoints/v18/
+checkpoints/v19/
+checkpoints/v20/
+checkpoints/v20_ultra/
 *.part
+
+# Local promotional video / Colab helper scratch scripts
+scripts/douyin_ae/
+scripts/douyin_render/
+scripts/run_v15_to_v20_colab.sh
 
 # Large corpora & generated datasets (rebuild via src/prepare_data_v10.py)
 data/*.txt

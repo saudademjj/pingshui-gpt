@@ -38,6 +38,29 @@ class ModelConfig:
     use_swiglu: bool = False     # SwiGLU 门控前馈网络（同参数量下对小模型更优）
     use_qk_norm: bool = False    # Q/K 逐头 RMSNorm（大 batch bf16 稳训）
     n_kv_head: int = 0           # GQA KV 头数（0 表示等于 n_head 即标准 MHA，向后兼容）
+    # ---- v13-Frontier 架构升级（默认关闭，100% 兼容 v5–v12 ckpt）----
+    use_gated_attn: bool = False      # NeurIPS 2025 Best Paper (Qwen3-Next): SDPA 输出逐维 Sigmoid 门控，消除 attention sink
+    use_value_residual: bool = False  # ResFormer / modded-nanogpt: 层间 Value Residual (v_l = (1-λ)*v_l + λ*v_0)
+    use_x0_residual: bool = False     # modded-nanogpt: 每层可学习残差缩放 + 初始词嵌入 x0 跳跃连接
+    use_post_norm: bool = False       # Gemma-3 / DeepSeek-V3 Sandwich Post-RMSNorm
+    logit_softcap: float = 0.0        # Gemma-2/3 输出 logit 软截断 cap * tanh(logits / cap)（0=关闭）
+    mtp_depth: int = 0                # DeepSeek-V3 Multi-Token Prediction 深度（训练期预测 t+2..t+1+d；推理可置 0 零开销）
+    # ---- v14-Diff 架构升级（默认关闭，100% 兼容 v5–v13 ckpt）----
+    use_diff_attn: bool = False       # Microsoft ICLR 2025 Differential Attention (softmax(Q1K1) - λ softmax(Q2K2))
+    drop_path: float = 0.0            # Stochastic Depth 残差路径随机丢弃上限（按层线性递增，推理期自动关闭）
+    # ---- v15-MoE 架构升级（DeepSeek-V3 细粒度共享+路由 MoE，无辅助损失动态偏置均衡）----
+    use_moe: bool = False             # 是否将 FFN 替换为 DeepSeek-V3 Fine-Grained Shared+Routed MoE
+    n_shared_experts: int = 2         # 始终激活的共享专家数
+    n_routed_experts: int = 8         # 细粒度路由专家数
+    moe_top_k: int = 2                # 每 token 激活的路由专家数
+    moe_expert_dim: int = 448         # 单个细粒度专家的 SwiGLU 隐层维度
+    moe_bias_lr: float = 0.001        # Aux-Loss-Free 动态路由偏置更新步长
+    # ---- v16-mHC-Engram 架构升级（DeepSeek 2026 流形约束超连接 + 古典二字词 Engram 记忆）----
+    use_mhc: bool = False             # DeepSeek 2026 Manifold-Constrained Hyper-Connections (Birkhoff 双随机残差流)
+    mhc_streams: int = 4              # mHC 并行残差流数量 S（通常为 4）
+    use_engram: bool = False          # DeepSeek 2026 Classical Bigram Engram 哈希记忆表（O(1) 检索古诗二字词组）
+    engram_buckets: int = 32768       # 2-gram 哈希桶数
+    engram_dim: int = 128             # Engram 嵌入维度
     # ---- v10 主线 A：格律辅助损失头（默认关闭，向后兼容 v5–v9）----
     use_prosody_head: bool = False   # 是否启用「句末平仄 + 韵部」辅助投影头
     n_rhyme_classes: int = 31        # 平水韵 30 平声韵部 + 0(无/非韵脚)；用 31 类

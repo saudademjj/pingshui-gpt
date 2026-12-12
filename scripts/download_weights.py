@@ -2,10 +2,12 @@
 """Download pre-trained Pingshui-GPT checkpoints from GitHub Releases or Hugging Face Hub.
 
 Usage:
-    python scripts/download_weights.py                        # Default: v11_sm_grpo.safetensors (29.4M, 115 MB)
-    python scripts/download_weights.py --model v12_modern_grpo  # Flagship 103.2M GQA+Muon+GRPO (404 MB)
-    python scripts/download_weights.py --source hf            # Download from Hugging Face Hub
-    python scripts/download_weights.py --all                  # Download all checkpoints
+    python scripts/download_weights.py                              # Default: v11_sm_grpo.safetensors (29.4M, 115 MB)
+    python scripts/download_weights.py --model v20_ultra_gspo_r1    # Grand Crown 185.1M (~102M active, 715 MB, 90.0% Shi / 71.9% Ci)
+    python scripts/download_weights.py --model v20_apex_frontier    # Compact Low-PPL Dense 132.5M (274 MB bf16, PPL 33.44)
+    python scripts/download_weights.py --model v12_modern_grpo      # 103.2M GQA+Muon+GRPO (404 MB)
+    python scripts/download_weights.py --source hf                  # Download from Hugging Face Hub
+    python scripts/download_weights.py --all                        # Download all checkpoints
     python scripts/download_weights.py --mirror https://gh-proxy.com/  # Optional proxy prefix
 """
 from __future__ import annotations
@@ -18,11 +20,35 @@ import urllib.request
 from pathlib import Path
 
 REPO = "saudademjj/pingshui-gpt"
-RELEASE_TAG = "v12.0"
+RELEASE_TAG = "v20.0"
 GITHUB_RELEASE_BASE = f"https://github.com/{REPO}/releases/download"
 HF_REPO = "lixdj/pingshui-gpt"
 
 MODELS: dict[str, dict[str, str]] = {
+    "v20_ultra_gspo_r1": {
+        "filename": "v20_ultra_gspo_r1.safetensors",
+        "sha256": "4f5288a982b699def97e3e64065bda1ed88ba6e2141ed9a3c7a5cf04e0665676",
+        "release_tag": "v20.0",
+        "desc": "v20-Apex-Ultra Grand Crown FP32 (185.1M / ~102M active, 715 MB, Diff-GQA+DS3-MoE+4-mHC+Engram, 90.0% Shi / 1.5% OOR / 71.88% Ci)",
+    },
+    "v20_apex_ultra_crown": {
+        "filename": "v20_apex_ultra_crown.safetensors",
+        "sha256": "db5f2f619565ef52e1df5c0a015f3cec9e0e1b6fde1af64883f8b549da4c53c8",
+        "release_tag": "v20.0",
+        "desc": "v20-Apex-Ultra Balanced DPO Crown FP32 (185.1M / ~102M active, 715 MB, 89.5% Shi / 70.31% Ci / Decode-v3 0.9995)",
+    },
+    "v20_apex_frontier": {
+        "filename": "v20_apex_frontier.safetensors",
+        "sha256": "cb9938f351061a0bbceda43065bfd0941efa728837ff81824beb8229d68e7f0f",
+        "release_tag": "v20.0",
+        "desc": "v20-Apex Compact Dense Pareto Soup BF16 (132.5M, 274 MB, Holdout PPL 33.44, 67.19% Ci)",
+    },
+    "v16_mhc_dapo": {
+        "filename": "v16_mhc_engram_140m_dapo.safetensors",
+        "sha256": "a735f9ae80753efe695f195aa3c3f35a302927dfeec7fd09330f7b2d352e0fce",
+        "release_tag": "v20.0",
+        "desc": "v16 Dense 4-Stream mHC+Engram Landmark FP32 (150.8M, 585 MB, PPL 34.94, 88.0% Shi / 70.31% Ci)",
+    },
     "v11_sm_grpo": {
         "filename": "v11_sm_grpo.safetensors",
         "sha256": "d2239cb4a75ac26c092a91bd2c430be60014b660186b71a093672f1d96333b0c",
