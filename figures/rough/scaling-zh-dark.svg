@@ -1,88 +1,151 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 416" width="960" height="416">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 444" width="960" height="444">
   <rect width="100%" height="100%" fill="#0D1117" rx="12" ry="12"/>
-  <text x="48.0" y="52.0" fill="#F0F0F0" font-family="'Geist', -apple-system, BlinkMacSystemFont, 'Inter', 'PingFang SC', 'Hiragino Sans GB', sans-serif" font-size="18" font-weight="700" text-anchor="start" dominant-baseline="alphabetic">参数扩展与 WSD 退火曲线（v9 → v12-Modern）</text>
-  <path d="M 480.2 46.1 C 488.8 46.9, 496.2 46.6, 503.9 45.8" fill="none" stroke="#7D8590" stroke-width="2.20" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="1.00" stroke-dasharray="6 4"/>
-  <path d="M 479.8 46.0 C 488.3 46.5, 496.2 46.5, 503.8 46.0" fill="none" stroke="#7D8590" stroke-width="1.87" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.62" stroke-dasharray="6 4"/>
-  <text x="512.0" y="51.0" fill="#8B949E" font-family="'Geist', -apple-system, BlinkMacSystemFont, 'Inter', 'PingFang SC', 'Hiragino Sans GB', sans-serif" font-size="12" font-weight="500" text-anchor="start" dominant-baseline="alphabetic">v9 · 407万字</text>
-  <path d="M 607.9 45.7 C 616.7 45.0, 623.8 45.5, 632.0 46.2" fill="none" stroke="#F0F0F0" stroke-width="2.20" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="1.00"/>
-  <path d="M 608.0 46.2 C 616.9 46.5, 624.6 45.3, 631.9 45.8" fill="none" stroke="#F0F0F0" stroke-width="1.87" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.62"/>
-  <text x="640.0" y="51.0" fill="#F0F0F0" font-family="'Geist', -apple-system, BlinkMacSystemFont, 'Inter', 'PingFang SC', 'Hiragino Sans GB', sans-serif" font-size="12" font-weight="500" text-anchor="start" dominant-baseline="alphabetic">v10 AdamW</text>
-  <path d="M 735.8 45.8 C 743.7 45.2, 753.0 45.1, 760.3 45.7" fill="none" stroke="#3B9EFF" stroke-width="2.60" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="1.00"/>
-  <path d="M 736.3 45.9 C 744.3 46.4, 753.1 45.5, 760.1 45.8" fill="none" stroke="#3B9EFF" stroke-width="2.21" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.62"/>
-  <text x="768.0" y="51.0" fill="#3B9EFF" font-family="'Geist', -apple-system, BlinkMacSystemFont, 'Inter', 'PingFang SC', 'Hiragino Sans GB', sans-serif" font-size="12" font-weight="600" text-anchor="start" dominant-baseline="alphabetic">v12 Muon+GQA+WSD</text>
-  <path d="M 87.9 315.3 C 373.5 315.5, 642.5 314.9, 903.8 315.5" fill="none" stroke="#242A33" stroke-width="1.10" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="1.00"/>
-  <text x="76.0" y="319.6" fill="#8B949E" font-family="'Geist', -apple-system, BlinkMacSystemFont, 'Inter', 'PingFang SC', 'Hiragino Sans GB', sans-serif" font-size="12" font-weight="400" text-anchor="end" dominant-baseline="alphabetic">3.40</text>
-  <path d="M 88.0 266.7 C 373.7 266.0, 643.6 267.8, 903.9 267.1" fill="none" stroke="#242A33" stroke-width="1.10" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="1.00"/>
-  <text x="76.0" y="270.8" fill="#8B949E" font-family="'Geist', -apple-system, BlinkMacSystemFont, 'Inter', 'PingFang SC', 'Hiragino Sans GB', sans-serif" font-size="12" font-weight="400" text-anchor="end" dominant-baseline="alphabetic">3.50</text>
-  <path d="M 87.9 218.3 C 372.9 218.9, 643.0 219.1, 903.7 218.3" fill="none" stroke="#242A33" stroke-width="1.10" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="1.00"/>
-  <text x="76.0" y="222.0" fill="#8B949E" font-family="'Geist', -apple-system, BlinkMacSystemFont, 'Inter', 'PingFang SC', 'Hiragino Sans GB', sans-serif" font-size="12" font-weight="400" text-anchor="end" dominant-baseline="alphabetic">3.60</text>
-  <path d="M 87.9 169.3 C 373.1 169.3, 642.4 168.3, 904.3 169.0" fill="none" stroke="#242A33" stroke-width="1.10" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="1.00"/>
-  <text x="76.0" y="173.2" fill="#8B949E" font-family="'Geist', -apple-system, BlinkMacSystemFont, 'Inter', 'PingFang SC', 'Hiragino Sans GB', sans-serif" font-size="12" font-weight="400" text-anchor="end" dominant-baseline="alphabetic">3.70</text>
-  <path d="M 87.7 120.3 C 373.6 119.5, 642.2 120.5, 904.1 120.4" fill="none" stroke="#242A33" stroke-width="1.10" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="1.00"/>
-  <text x="76.0" y="124.4" fill="#8B949E" font-family="'Geist', -apple-system, BlinkMacSystemFont, 'Inter', 'PingFang SC', 'Hiragino Sans GB', sans-serif" font-size="12" font-weight="400" text-anchor="end" dominant-baseline="alphabetic">3.80</text>
-  <path d="M 87.9 339.9 C 88.1 342.0, 87.7 343.9, 87.9 346.0" fill="none" stroke="#E6EDF3" stroke-width="1.40" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="1.00"/>
-  <text x="88.0" y="364.0" fill="#8B949E" font-family="'Geist', -apple-system, BlinkMacSystemFont, 'Inter', 'PingFang SC', 'Hiragino Sans GB', sans-serif" font-size="12" font-weight="400" text-anchor="middle" dominant-baseline="alphabetic">0M</text>
-  <path d="M 233.7 340.1 C 233.5 342.2, 233.8 344.1, 233.7 346.0" fill="none" stroke="#E6EDF3" stroke-width="1.40" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="1.00"/>
-  <text x="233.7" y="364.0" fill="#8B949E" font-family="'Geist', -apple-system, BlinkMacSystemFont, 'Inter', 'PingFang SC', 'Hiragino Sans GB', sans-serif" font-size="12" font-weight="400" text-anchor="middle" dominant-baseline="alphabetic">20M</text>
-  <path d="M 379.5 339.9 C 379.5 341.9, 379.4 344.1, 379.5 346.0" fill="none" stroke="#E6EDF3" stroke-width="1.40" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="1.00"/>
-  <text x="379.4" y="364.0" fill="#8B949E" font-family="'Geist', -apple-system, BlinkMacSystemFont, 'Inter', 'PingFang SC', 'Hiragino Sans GB', sans-serif" font-size="12" font-weight="400" text-anchor="middle" dominant-baseline="alphabetic">40M</text>
-  <path d="M 525.1 340.0 C 525.3 342.2, 525.1 344.3, 525.1 346.0" fill="none" stroke="#E6EDF3" stroke-width="1.40" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="1.00"/>
-  <text x="525.1" y="364.0" fill="#8B949E" font-family="'Geist', -apple-system, BlinkMacSystemFont, 'Inter', 'PingFang SC', 'Hiragino Sans GB', sans-serif" font-size="12" font-weight="400" text-anchor="middle" dominant-baseline="alphabetic">60M</text>
-  <path d="M 670.9 340.0 C 670.9 342.1, 670.8 344.0, 670.8 346.1" fill="none" stroke="#E6EDF3" stroke-width="1.40" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="1.00"/>
-  <text x="670.9" y="364.0" fill="#8B949E" font-family="'Geist', -apple-system, BlinkMacSystemFont, 'Inter', 'PingFang SC', 'Hiragino Sans GB', sans-serif" font-size="12" font-weight="400" text-anchor="middle" dominant-baseline="alphabetic">80M</text>
-  <path d="M 816.5 340.0 C 816.5 342.1, 816.6 344.0, 816.6 346.1" fill="none" stroke="#E6EDF3" stroke-width="1.40" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="1.00"/>
-  <text x="816.6" y="364.0" fill="#8B949E" font-family="'Geist', -apple-system, BlinkMacSystemFont, 'Inter', 'PingFang SC', 'Hiragino Sans GB', sans-serif" font-size="12" font-weight="400" text-anchor="middle" dominant-baseline="alphabetic">100M</text>
-  <path d="M 88.5 96.2 C 89.2 182.8, 88.6 263.0, 87.8 340.0" fill="none" stroke="#E6EDF3" stroke-width="2.00" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="1.00"/>
-  <path d="M 88.2 95.9 C 87.3 181.5, 88.1 262.4, 87.9 340.0" fill="none" stroke="#E6EDF3" stroke-width="1.70" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.62"/>
-  <path d="M 87.8 340.5 C 372.8 341.6, 643.5 340.6, 904.3 340.1" fill="none" stroke="#E6EDF3" stroke-width="2.00" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="1.00"/>
-  <path d="M 87.8 339.8 C 373.2 340.4, 643.0 340.8, 903.8 340.3" fill="none" stroke="#E6EDF3" stroke-width="1.70" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.62"/>
-  <text x="496.0" y="400.0" fill="#8B949E" font-family="'Geist', -apple-system, BlinkMacSystemFont, 'Inter', 'PingFang SC', 'Hiragino Sans GB', sans-serif" font-size="13" font-weight="500" text-anchor="middle" dominant-baseline="alphabetic">模型参数量</text>
-  <text x="88.0" y="84.0" fill="#8B949E" font-family="'Geist', -apple-system, BlinkMacSystemFont, 'Inter', 'PingFang SC', 'Hiragino Sans GB', sans-serif" font-size="12" font-weight="500" text-anchor="start" dominant-baseline="alphabetic">验证集 Loss（越低越好）</text>
-  <path d="M 129.0 140.2 C 136.0 132.9, 139.5 126.0, 145.9 120.0" fill="none" stroke="#7D8590" stroke-width="2.20" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="1.00" stroke-dasharray="6 4"/>
-  <path d="M 129.3 140.4 C 134.3 133.3, 140.0 126.8, 145.3 120.0" fill="none" stroke="#7D8590" stroke-width="1.87" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.62" stroke-dasharray="6 4"/>
-  <path d="M 145.1 120.0 C 162.2 119.4, 177.9 120.6, 192.2 120.2" fill="none" stroke="#7D8590" stroke-width="2.20" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="1.00" stroke-dasharray="6 4"/>
-  <path d="M 145.5 120.4 C 162.3 120.1, 177.8 120.8, 192.1 120.7" fill="none" stroke="#7D8590" stroke-width="1.87" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.62" stroke-dasharray="6 4"/>
-  <circle cx="129.2" cy="140.4" r="4.5" fill="#0D1117" stroke="none"/>
-  <ellipse cx="129.6" cy="140.5" rx="4.9" ry="4.8" fill="none" stroke="#7D8590" stroke-width="1.80" stroke-opacity="1.00"/>
-  <ellipse cx="129.6" cy="140.4" rx="4.3" ry="4.8" fill="none" stroke="#7D8590" stroke-width="1.44" stroke-opacity="0.60"/>
-  <circle cx="145.6" cy="120.3" r="4.5" fill="#0D1117" stroke="none"/>
-  <ellipse cx="145.4" cy="120.0" rx="4.8" ry="4.6" fill="none" stroke="#7D8590" stroke-width="1.80" stroke-opacity="1.00"/>
-  <ellipse cx="145.5" cy="120.5" rx="4.6" ry="4.1" fill="none" stroke="#7D8590" stroke-width="1.44" stroke-opacity="0.60"/>
-  <circle cx="192.2" cy="120.4" r="4.5" fill="#0D1117" stroke="none"/>
-  <ellipse cx="192.7" cy="120.4" rx="4.4" ry="4.4" fill="none" stroke="#7D8590" stroke-width="1.80" stroke-opacity="1.00"/>
-  <ellipse cx="192.4" cy="120.2" rx="4.5" ry="4.1" fill="none" stroke="#7D8590" stroke-width="1.44" stroke-opacity="0.60"/>
-  <text x="202.2" y="124.4" fill="#8B949E" font-family="'Geist', -apple-system, BlinkMacSystemFont, 'Inter', 'PingFang SC', 'Hiragino Sans GB', sans-serif" font-size="12" font-weight="400" text-anchor="start" dominant-baseline="alphabetic">v9_deep · 3.800</text>
-  <text x="137.2" y="158.4" fill="#8B949E" font-family="'Geist', -apple-system, BlinkMacSystemFont, 'Inter', 'PingFang SC', 'Hiragino Sans GB', sans-serif" font-size="12" font-weight="400" text-anchor="start" dominant-baseline="alphabetic">v9_base · 3.759</text>
-  <path d="M 222.7 169.6 C 251.8 174.9, 276.0 177.8, 302.5 183.6" fill="none" stroke="#F0F0F0" stroke-width="2.40" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="1.00"/>
-  <path d="M 222.2 169.1 C 251.1 173.3, 277.2 178.9, 302.1 183.5" fill="none" stroke="#F0F0F0" stroke-width="2.04" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.62"/>
-  <path d="M 302.5 184.2 C 345.0 182.1, 384.3 180.3, 423.8 180.4" fill="none" stroke="#F0F0F0" stroke-width="2.40" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="1.00"/>
-  <path d="M 302.0 184.2 C 344.3 182.7, 384.8 181.5, 423.8 180.2" fill="none" stroke="#F0F0F0" stroke-width="2.04" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.62"/>
-  <circle cx="222.4" cy="169.1" r="5.0" fill="#0D1117" stroke="none"/>
-  <ellipse cx="222.6" cy="169.2" rx="5.4" ry="4.6" fill="none" stroke="#F0F0F0" stroke-width="2.00" stroke-opacity="1.00"/>
-  <ellipse cx="222.0" cy="169.2" rx="4.4" ry="4.6" fill="none" stroke="#F0F0F0" stroke-width="1.60" stroke-opacity="0.60"/>
-  <circle cx="302.1" cy="183.9" r="5.0" fill="#0D1117" stroke="none"/>
-  <ellipse cx="302.5" cy="183.9" rx="5.4" ry="5.5" fill="none" stroke="#F0F0F0" stroke-width="2.00" stroke-opacity="1.00"/>
-  <ellipse cx="301.9" cy="183.9" rx="5.1" ry="5.2" fill="none" stroke="#F0F0F0" stroke-width="1.60" stroke-opacity="0.60"/>
-  <circle cx="423.6" cy="180.6" r="5.0" fill="#0D1117" stroke="none"/>
-  <ellipse cx="423.4" cy="181.0" rx="4.6" ry="4.8" fill="none" stroke="#F0F0F0" stroke-width="2.00" stroke-opacity="1.00"/>
-  <ellipse cx="423.1" cy="180.1" rx="4.7" ry="5.0" fill="none" stroke="#F0F0F0" stroke-width="1.60" stroke-opacity="0.60"/>
-  <path d="M 302.1 189.9 C 302.1 195.1, 302.6 199.3, 302.1 204.3" fill="none" stroke="#F0F0F0" stroke-width="1.60" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="1.00" stroke-dasharray="4 4"/>
-  <circle cx="302.1" cy="210.1" r="5.5" fill="#F0F0F0" stroke="none"/>
-  <ellipse cx="302.5" cy="210.4" rx="5.8" ry="5.1" fill="none" stroke="#F0F0F0" stroke-width="2.00" stroke-opacity="1.00"/>
-  <ellipse cx="301.7" cy="209.7" rx="5.8" ry="5.9" fill="none" stroke="#F0F0F0" stroke-width="1.60" stroke-opacity="0.60"/>
-  <text x="302.1" y="171.9" fill="#F0F0F0" font-family="'Geist', -apple-system, BlinkMacSystemFont, 'Inter', 'PingFang SC', 'Hiragino Sans GB', sans-serif" font-size="12" font-weight="600" text-anchor="middle" dominant-baseline="alphabetic">v10_sm · 3.670</text>
-  <text x="433.6" y="184.6" fill="#8B949E" font-family="'Geist', -apple-system, BlinkMacSystemFont, 'Inter', 'PingFang SC', 'Hiragino Sans GB', sans-serif" font-size="12" font-weight="400" text-anchor="start" dominant-baseline="alphabetic">v10_m · 3.677（AdamW 瓶颈）</text>
-  <text x="314.1" y="228.1" fill="#F0F0F0" font-family="'Geist', -apple-system, BlinkMacSystemFont, 'Inter', 'PingFang SC', 'Hiragino Sans GB', sans-serif" font-size="12" font-weight="600" text-anchor="start" dominant-baseline="alphabetic">v10_sm_hq · 3.616 (PPL 37.2)</text>
-  <path d="M 308.0 185.5 C 491.5 206.3, 664.7 225.8, 834.0 243.5" fill="none" stroke="#3B9EFF" stroke-width="2.40" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="1.00" stroke-dasharray="7 5"/>
-  <path d="M 308.0 185.9 C 491.6 205.9, 665.9 224.7, 833.8 243.5" fill="none" stroke="#3B9EFF" stroke-width="2.04" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.62" stroke-dasharray="7 5"/>
-  <path d="M 839.5 252.6 C 839.9 270.3, 839.7 289.8, 839.7 306.0" fill="none" stroke="#3B9EFF" stroke-width="2.60" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="1.00"/>
-  <path d="M 839.5 252.7 C 839.6 271.2, 839.2 288.6, 839.7 305.9" fill="none" stroke="#3B9EFF" stroke-width="2.21" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.62"/>
-  <circle cx="839.6" cy="245.8" r="6.0" fill="#0D1117" stroke="none"/>
-  <ellipse cx="839.3" cy="245.9" rx="6.4" ry="6.2" fill="none" stroke="#3B9EFF" stroke-width="2.20" stroke-opacity="1.00"/>
-  <ellipse cx="839.8" cy="245.5" rx="6.6" ry="5.6" fill="none" stroke="#3B9EFF" stroke-width="1.76" stroke-opacity="0.60"/>
-  <circle cx="839.6" cy="313.1" r="7.0" fill="#3B9EFF" stroke="none"/>
-  <ellipse cx="839.7" cy="313.3" rx="6.7" ry="6.5" fill="none" stroke="#3B9EFF" stroke-width="2.20" stroke-opacity="1.00"/>
-  <ellipse cx="839.7" cy="312.8" rx="7.3" ry="7.1" fill="none" stroke="#3B9EFF" stroke-width="1.76" stroke-opacity="0.60"/>
-  <text x="825.6" y="263.8" fill="#3B9EFF" font-family="'Geist', -apple-system, BlinkMacSystemFont, 'Inter', 'PingFang SC', 'Hiragino Sans GB', sans-serif" font-size="12" font-weight="600" text-anchor="end" dominant-baseline="alphabetic">v12_base (103.2M) · 3.543 (PPL 34.6)</text>
-  <text x="825.6" y="317.1" fill="#3B9EFF" font-family="'Geist', -apple-system, BlinkMacSystemFont, 'Inter', 'PingFang SC', 'Hiragino Sans GB', sans-serif" font-size="13" font-weight="700" text-anchor="end" dominant-baseline="alphabetic">v12_hq + EMA · 3.405 (PPL 30.1)</text>
+  <text x="48.0" y="44.0" fill="#F0F0F0" font-family="'Geist', -apple-system, BlinkMacSystemFont, 'Inter', 'PingFang SC', 'Hiragino Sans GB', sans-serif" font-size="18" font-weight="700" text-anchor="start" dominant-baseline="alphabetic">前沿演进曲线：近体诗与宋词无约束准确率（v10 → v20-Ultra）</text>
+  <path d="M 48.2 72.1 C 58.3 73.0, 66.9 72.6, 75.9 71.7" fill="none" stroke="#F0F0F0" stroke-width="2.40" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="1.00"/>
+  <path d="M 47.7 72.0 C 57.7 72.6, 66.9 72.6, 75.8 72.0" fill="none" stroke="#F0F0F0" stroke-width="2.04" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.62"/>
+  <circle cx="62.0" cy="72.0" r="4.0" fill="#0D1117" stroke="none"/>
+  <ellipse cx="62.0" cy="72.2" rx="3.8" ry="3.6" fill="none" stroke="#F0F0F0" stroke-width="1.80" stroke-opacity="1.00"/>
+  <ellipse cx="61.7" cy="71.8" rx="4.2" ry="3.4" fill="none" stroke="#F0F0F0" stroke-width="1.44" stroke-opacity="0.60"/>
+  <text x="84.0" y="76.0" fill="#F0F0F0" font-family="'Geist', -apple-system, BlinkMacSystemFont, 'Inter', 'PingFang SC', 'Hiragino Sans GB', sans-serif" font-size="12" font-weight="600" text-anchor="start" dominant-baseline="alphabetic">近体诗严合律 ↑</text>
+  <path d="M 276.0 72.3 C 286.6 72.9, 295.5 70.8, 303.8 71.6" fill="none" stroke="#3B9EFF" stroke-width="2.80" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="1.00"/>
+  <path d="M 275.8 71.8 C 285.2 71.3, 295.6 71.3, 304.3 71.8" fill="none" stroke="#3B9EFF" stroke-width="2.38" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.62"/>
+  <circle cx="290.0" cy="72.0" r="4.5" fill="#3B9EFF" stroke="none"/>
+  <ellipse cx="290.2" cy="71.7" rx="5.1" ry="4.3" fill="none" stroke="#3B9EFF" stroke-width="1.80" stroke-opacity="1.00"/>
+  <ellipse cx="290.5" cy="71.7" rx="4.3" ry="4.9" fill="none" stroke="#3B9EFF" stroke-width="1.44" stroke-opacity="0.60"/>
+  <text x="312.0" y="76.0" fill="#3B9EFF" font-family="'Geist', -apple-system, BlinkMacSystemFont, 'Inter', 'PingFang SC', 'Hiragino Sans GB', sans-serif" font-size="12" font-weight="700" text-anchor="start" dominant-baseline="alphabetic">宋词 16 词牌精确合谱 ↑</text>
+  <path d="M 523.9 71.6 C 533.7 71.9, 542.5 71.0, 551.7 71.9" fill="none" stroke="#7D8590" stroke-width="1.80" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="1.00" stroke-dasharray="6 4"/>
+  <text x="560.0" y="76.0" fill="#8B949E" font-family="'Geist', -apple-system, BlinkMacSystemFont, 'Inter', 'PingFang SC', 'Hiragino Sans GB', sans-serif" font-size="12" font-weight="500" text-anchor="start" dominant-baseline="alphabetic">Qwen2.5-32B (32.8B)：宋词 56.3% / 近体 52.0%</text>
+  <text x="68.0" y="360.0" fill="#8B949E" font-family="'Geist', -apple-system, BlinkMacSystemFont, 'Inter', 'PingFang SC', 'Hiragino Sans GB', sans-serif" font-size="12" font-weight="400" text-anchor="end" dominant-baseline="alphabetic">0%</text>
+  <path d="M 80.0 294.9 C 368.5 294.4, 640.9 295.8, 903.9 295.3" fill="none" stroke="#242A33" stroke-width="1.10" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="1.00"/>
+  <text x="68.0" y="299.0" fill="#8B949E" font-family="'Geist', -apple-system, BlinkMacSystemFont, 'Inter', 'PingFang SC', 'Hiragino Sans GB', sans-serif" font-size="12" font-weight="400" text-anchor="end" dominant-baseline="alphabetic">25%</text>
+  <path d="M 79.9 234.3 C 367.8 234.8, 640.4 234.9, 903.8 234.2" fill="none" stroke="#242A33" stroke-width="1.10" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="1.00"/>
+  <text x="68.0" y="238.0" fill="#8B949E" font-family="'Geist', -apple-system, BlinkMacSystemFont, 'Inter', 'PingFang SC', 'Hiragino Sans GB', sans-serif" font-size="12" font-weight="400" text-anchor="end" dominant-baseline="alphabetic">50%</text>
+  <path d="M 79.9 173.1 C 368.0 173.1, 639.9 172.3, 904.2 172.8" fill="none" stroke="#242A33" stroke-width="1.10" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="1.00"/>
+  <text x="68.0" y="177.0" fill="#8B949E" font-family="'Geist', -apple-system, BlinkMacSystemFont, 'Inter', 'PingFang SC', 'Hiragino Sans GB', sans-serif" font-size="12" font-weight="400" text-anchor="end" dominant-baseline="alphabetic">75%</text>
+  <path d="M 79.7 111.9 C 368.4 111.3, 639.7 112.1, 904.1 112.0" fill="none" stroke="#242A33" stroke-width="1.10" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="1.00"/>
+  <text x="68.0" y="116.0" fill="#8B949E" font-family="'Geist', -apple-system, BlinkMacSystemFont, 'Inter', 'PingFang SC', 'Hiragino Sans GB', sans-serif" font-size="12" font-weight="400" text-anchor="end" dominant-baseline="alphabetic">100%</text>
+  <path d="M 79.8 218.4 C 368.9 218.6, 639.2 218.2, 903.7 218.9" fill="none" stroke="#7D8590" stroke-width="1.60" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="1.00" stroke-dasharray="6 5"/>
+  <text x="94.0" y="210.8" fill="#8B949E" font-family="'Geist', -apple-system, BlinkMacSystemFont, 'Inter', 'PingFang SC', 'Hiragino Sans GB', sans-serif" font-size="11" font-weight="500" text-anchor="start" dominant-baseline="alphabetic">Qwen2.5-32B 宋词基线 (56.3%)</text>
+  <path d="M 80.2 112.3 C 78.7 197.7, 80.6 278.0, 79.7 356.0" fill="none" stroke="#E6EDF3" stroke-width="2.00" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="1.00"/>
+  <path d="M 80.2 111.8 C 80.4 196.4, 80.1 278.1, 80.1 356.0" fill="none" stroke="#E6EDF3" stroke-width="1.70" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.62"/>
+  <path d="M 79.7 356.1 C 369.3 356.4, 639.9 357.0, 903.5 355.9" fill="none" stroke="#E6EDF3" stroke-width="2.00" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="1.00"/>
+  <path d="M 80.2 356.0 C 368.6 356.1, 640.0 355.5, 903.9 356.3" fill="none" stroke="#E6EDF3" stroke-width="1.70" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.62"/>
+  <path d="M 115.9 356.0 C 115.9 358.1, 116.0 360.0, 116.0 362.1" fill="none" stroke="#E6EDF3" stroke-width="1.40" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="1.00"/>
+  <text x="116.0" y="380.0" fill="#F0F0F0" font-family="'Geist', -apple-system, BlinkMacSystemFont, 'Inter', 'PingFang SC', 'Hiragino Sans GB', sans-serif" font-size="12" font-weight="600" text-anchor="middle" dominant-baseline="alphabetic">v10</text>
+  <text x="116.0" y="396.0" fill="#8B949E" font-family="'Geist', -apple-system, BlinkMacSystemFont, 'Inter', 'PingFang SC', 'Hiragino Sans GB', sans-serif" font-size="11" font-weight="400" text-anchor="middle" dominant-baseline="alphabetic">29M</text>
+  <path d="M 223.5 356.0 C 223.6 358.3, 223.5 360.3, 223.4 362.0" fill="none" stroke="#E6EDF3" stroke-width="1.40" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="1.00"/>
+  <text x="223.4" y="380.0" fill="#F0F0F0" font-family="'Geist', -apple-system, BlinkMacSystemFont, 'Inter', 'PingFang SC', 'Hiragino Sans GB', sans-serif" font-size="12" font-weight="600" text-anchor="middle" dominant-baseline="alphabetic">v11</text>
+  <text x="223.4" y="396.0" fill="#8B949E" font-family="'Geist', -apple-system, BlinkMacSystemFont, 'Inter', 'PingFang SC', 'Hiragino Sans GB', sans-serif" font-size="11" font-weight="400" text-anchor="middle" dominant-baseline="alphabetic">29M</text>
+  <path d="M 330.9 356.0 C 330.7 358.1, 330.9 360.2, 330.8 362.0" fill="none" stroke="#E6EDF3" stroke-width="1.40" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="1.00"/>
+  <text x="330.9" y="380.0" fill="#F0F0F0" font-family="'Geist', -apple-system, BlinkMacSystemFont, 'Inter', 'PingFang SC', 'Hiragino Sans GB', sans-serif" font-size="12" font-weight="600" text-anchor="middle" dominant-baseline="alphabetic">v12</text>
+  <text x="330.9" y="396.0" fill="#8B949E" font-family="'Geist', -apple-system, BlinkMacSystemFont, 'Inter', 'PingFang SC', 'Hiragino Sans GB', sans-serif" font-size="11" font-weight="400" text-anchor="middle" dominant-baseline="alphabetic">103M</text>
+  <path d="M 438.3 356.1 C 438.2 358.4, 438.4 360.2, 438.3 362.0" fill="none" stroke="#E6EDF3" stroke-width="1.40" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="1.00"/>
+  <text x="438.3" y="380.0" fill="#F0F0F0" font-family="'Geist', -apple-system, BlinkMacSystemFont, 'Inter', 'PingFang SC', 'Hiragino Sans GB', sans-serif" font-size="12" font-weight="600" text-anchor="middle" dominant-baseline="alphabetic">v13</text>
+  <text x="438.3" y="396.0" fill="#8B949E" font-family="'Geist', -apple-system, BlinkMacSystemFont, 'Inter', 'PingFang SC', 'Hiragino Sans GB', sans-serif" font-size="11" font-weight="400" text-anchor="middle" dominant-baseline="alphabetic">124M</text>
+  <path d="M 545.7 355.9 C 545.6 358.2, 545.7 360.3, 545.7 362.1" fill="none" stroke="#E6EDF3" stroke-width="1.40" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="1.00"/>
+  <text x="545.7" y="380.0" fill="#F0F0F0" font-family="'Geist', -apple-system, BlinkMacSystemFont, 'Inter', 'PingFang SC', 'Hiragino Sans GB', sans-serif" font-size="12" font-weight="600" text-anchor="middle" dominant-baseline="alphabetic">v14</text>
+  <text x="545.7" y="396.0" fill="#8B949E" font-family="'Geist', -apple-system, BlinkMacSystemFont, 'Inter', 'PingFang SC', 'Hiragino Sans GB', sans-serif" font-size="11" font-weight="400" text-anchor="middle" dominant-baseline="alphabetic">133M</text>
+  <path d="M 653.1 355.9 C 653.4 358.0, 653.0 359.9, 653.2 361.9" fill="none" stroke="#E6EDF3" stroke-width="1.40" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="1.00"/>
+  <text x="653.1" y="380.0" fill="#F0F0F0" font-family="'Geist', -apple-system, BlinkMacSystemFont, 'Inter', 'PingFang SC', 'Hiragino Sans GB', sans-serif" font-size="12" font-weight="600" text-anchor="middle" dominant-baseline="alphabetic">v15</text>
+  <text x="653.1" y="396.0" fill="#8B949E" font-family="'Geist', -apple-system, BlinkMacSystemFont, 'Inter', 'PingFang SC', 'Hiragino Sans GB', sans-serif" font-size="11" font-weight="400" text-anchor="middle" dominant-baseline="alphabetic">167M</text>
+  <path d="M 760.6 356.0 C 760.4 358.1, 760.5 360.1, 760.5 361.9" fill="none" stroke="#E6EDF3" stroke-width="1.40" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="1.00"/>
+  <text x="760.6" y="380.0" fill="#F0F0F0" font-family="'Geist', -apple-system, BlinkMacSystemFont, 'Inter', 'PingFang SC', 'Hiragino Sans GB', sans-serif" font-size="12" font-weight="600" text-anchor="middle" dominant-baseline="alphabetic">v16</text>
+  <text x="760.6" y="396.0" fill="#8B949E" font-family="'Geist', -apple-system, BlinkMacSystemFont, 'Inter', 'PingFang SC', 'Hiragino Sans GB', sans-serif" font-size="11" font-weight="400" text-anchor="middle" dominant-baseline="alphabetic">151M</text>
+  <path d="M 867.9 356.0 C 868.1 357.9, 868.1 360.1, 868.0 362.0" fill="none" stroke="#E6EDF3" stroke-width="1.40" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="1.00"/>
+  <text x="868.0" y="380.0" fill="#3B9EFF" font-family="'Geist', -apple-system, BlinkMacSystemFont, 'Inter', 'PingFang SC', 'Hiragino Sans GB', sans-serif" font-size="12" font-weight="700" text-anchor="middle" dominant-baseline="alphabetic">v20</text>
+  <text x="868.0" y="396.0" fill="#8B949E" font-family="'Geist', -apple-system, BlinkMacSystemFont, 'Inter', 'PingFang SC', 'Hiragino Sans GB', sans-serif" font-size="11" font-weight="400" text-anchor="middle" dominant-baseline="alphabetic">185M</text>
+  <path d="M 115.9 180.5 C 154.1 161.7, 189.8 145.4, 223.3 128.3" fill="none" stroke="#F0F0F0" stroke-width="2.30" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="1.00"/>
+  <path d="M 116.3 180.5 C 153.6 162.5, 190.1 144.8, 223.7 127.9" fill="none" stroke="#F0F0F0" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.62"/>
+  <path d="M 223.7 128.0 C 261.4 130.4, 296.3 135.0, 330.7 137.3" fill="none" stroke="#F0F0F0" stroke-width="2.30" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="1.00"/>
+  <path d="M 223.3 127.8 C 261.2 130.7, 297.2 134.3, 331.2 137.7" fill="none" stroke="#F0F0F0" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.62"/>
+  <path d="M 331.1 138.1 C 369.9 146.4, 403.4 152.1, 438.6 160.5" fill="none" stroke="#F0F0F0" stroke-width="2.30" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="1.00"/>
+  <path d="M 330.7 137.7 C 369.2 144.8, 404.5 153.1, 438.3 160.4" fill="none" stroke="#F0F0F0" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.62"/>
+  <path d="M 438.6 161.1 C 476.2 155.1, 510.9 149.6, 545.9 146.0" fill="none" stroke="#F0F0F0" stroke-width="2.30" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="1.00"/>
+  <path d="M 438.2 161.1 C 475.6 155.6, 511.5 150.7, 545.9 145.8" fill="none" stroke="#F0F0F0" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.62"/>
+  <path d="M 546.1 145.8 C 582.3 152.3, 618.0 160.6, 653.3 167.1" fill="none" stroke="#F0F0F0" stroke-width="2.30" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="1.00"/>
+  <path d="M 546.0 146.4 C 583.8 153.9, 618.6 160.3, 653.4 166.9" fill="none" stroke="#F0F0F0" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.62"/>
+  <path d="M 652.8 166.7 C 689.7 158.0, 724.8 148.6, 760.4 141.8" fill="none" stroke="#F0F0F0" stroke-width="2.30" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="1.00"/>
+  <path d="M 653.2 167.0 C 690.7 158.3, 726.9 149.1, 760.6 141.6" fill="none" stroke="#F0F0F0" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.62"/>
+  <path d="M 760.9 140.9 C 799.2 140.4, 832.8 136.9, 868.4 136.7" fill="none" stroke="#F0F0F0" stroke-width="2.30" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="1.00"/>
+  <path d="M 760.5 141.0 C 797.7 139.7, 833.1 138.4, 868.3 136.2" fill="none" stroke="#F0F0F0" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.62"/>
+  <circle cx="116.0" cy="180.3" r="4.5" fill="#0D1117" stroke="none"/>
+  <ellipse cx="116.3" cy="179.9" rx="4.3" ry="4.5" fill="none" stroke="#F0F0F0" stroke-width="1.90" stroke-opacity="1.00"/>
+  <ellipse cx="116.2" cy="180.1" rx="4.2" ry="4.4" fill="none" stroke="#F0F0F0" stroke-width="1.52" stroke-opacity="0.60"/>
+  <text x="116.0" y="169.3" fill="#F0F0F0" font-family="'Geist', -apple-system, BlinkMacSystemFont, 'Inter', 'PingFang SC', 'Hiragino Sans GB', sans-serif" font-size="11" font-weight="600" text-anchor="middle" dominant-baseline="alphabetic">72.0%</text>
+  <circle cx="223.4" cy="127.9" r="4.5" fill="#0D1117" stroke="none"/>
+  <ellipse cx="223.5" cy="127.8" rx="4.4" ry="4.1" fill="none" stroke="#F0F0F0" stroke-width="1.90" stroke-opacity="1.00"/>
+  <ellipse cx="223.5" cy="128.3" rx="4.7" ry="3.9" fill="none" stroke="#F0F0F0" stroke-width="1.52" stroke-opacity="0.60"/>
+  <text x="223.4" y="116.9" fill="#F0F0F0" font-family="'Geist', -apple-system, BlinkMacSystemFont, 'Inter', 'PingFang SC', 'Hiragino Sans GB', sans-serif" font-size="11" font-weight="600" text-anchor="middle" dominant-baseline="alphabetic">93.5%</text>
+  <circle cx="330.9" cy="137.6" r="4.5" fill="#0D1117" stroke="none"/>
+  <ellipse cx="331.1" cy="137.3" rx="4.2" ry="4.2" fill="none" stroke="#F0F0F0" stroke-width="1.90" stroke-opacity="1.00"/>
+  <ellipse cx="330.5" cy="137.4" rx="4.5" ry="4.4" fill="none" stroke="#F0F0F0" stroke-width="1.52" stroke-opacity="0.60"/>
+  <text x="330.9" y="126.6" fill="#F0F0F0" font-family="'Geist', -apple-system, BlinkMacSystemFont, 'Inter', 'PingFang SC', 'Hiragino Sans GB', sans-serif" font-size="11" font-weight="600" text-anchor="middle" dominant-baseline="alphabetic">89.5%</text>
+  <circle cx="438.3" cy="160.8" r="4.5" fill="#0D1117" stroke="none"/>
+  <ellipse cx="438.0" cy="160.9" rx="4.9" ry="4.7" fill="none" stroke="#F0F0F0" stroke-width="1.90" stroke-opacity="1.00"/>
+  <ellipse cx="438.5" cy="160.4" rx="5.1" ry="4.1" fill="none" stroke="#F0F0F0" stroke-width="1.52" stroke-opacity="0.60"/>
+  <text x="438.3" y="149.8" fill="#F0F0F0" font-family="'Geist', -apple-system, BlinkMacSystemFont, 'Inter', 'PingFang SC', 'Hiragino Sans GB', sans-serif" font-size="11" font-weight="600" text-anchor="middle" dominant-baseline="alphabetic">80.0%</text>
+  <circle cx="545.7" cy="146.2" r="4.5" fill="#0D1117" stroke="none"/>
+  <ellipse cx="545.8" cy="146.3" rx="4.2" ry="4.0" fill="none" stroke="#F0F0F0" stroke-width="1.90" stroke-opacity="1.00"/>
+  <ellipse cx="545.8" cy="145.9" rx="4.8" ry="4.6" fill="none" stroke="#F0F0F0" stroke-width="1.52" stroke-opacity="0.60"/>
+  <text x="545.7" y="135.2" fill="#F0F0F0" font-family="'Geist', -apple-system, BlinkMacSystemFont, 'Inter', 'PingFang SC', 'Hiragino Sans GB', sans-serif" font-size="11" font-weight="600" text-anchor="middle" dominant-baseline="alphabetic">86.0%</text>
+  <circle cx="653.1" cy="166.9" r="4.5" fill="#0D1117" stroke="none"/>
+  <ellipse cx="653.6" cy="166.5" rx="4.2" ry="4.1" fill="none" stroke="#F0F0F0" stroke-width="1.90" stroke-opacity="1.00"/>
+  <ellipse cx="653.5" cy="166.8" rx="4.9" ry="4.4" fill="none" stroke="#F0F0F0" stroke-width="1.52" stroke-opacity="0.60"/>
+  <text x="653.1" y="155.9" fill="#F0F0F0" font-family="'Geist', -apple-system, BlinkMacSystemFont, 'Inter', 'PingFang SC', 'Hiragino Sans GB', sans-serif" font-size="11" font-weight="600" text-anchor="middle" dominant-baseline="alphabetic">77.5%</text>
+  <circle cx="760.6" cy="141.3" r="4.5" fill="#0D1117" stroke="none"/>
+  <ellipse cx="760.8" cy="140.8" rx="5.0" ry="4.8" fill="none" stroke="#F0F0F0" stroke-width="1.90" stroke-opacity="1.00"/>
+  <ellipse cx="760.7" cy="141.2" rx="4.7" ry="3.9" fill="none" stroke="#F0F0F0" stroke-width="1.52" stroke-opacity="0.60"/>
+  <text x="760.6" y="130.3" fill="#F0F0F0" font-family="'Geist', -apple-system, BlinkMacSystemFont, 'Inter', 'PingFang SC', 'Hiragino Sans GB', sans-serif" font-size="11" font-weight="600" text-anchor="middle" dominant-baseline="alphabetic">88.0%</text>
+  <circle cx="868.0" cy="136.4" r="5.0" fill="#F0F0F0" stroke="none"/>
+  <ellipse cx="867.8" cy="136.4" rx="4.6" ry="5.0" fill="none" stroke="#F0F0F0" stroke-width="1.90" stroke-opacity="1.00"/>
+  <ellipse cx="868.0" cy="136.3" rx="5.1" ry="4.5" fill="none" stroke="#F0F0F0" stroke-width="1.52" stroke-opacity="0.60"/>
+  <text x="872.0" y="125.4" fill="#F0F0F0" font-family="'Geist', -apple-system, BlinkMacSystemFont, 'Inter', 'PingFang SC', 'Hiragino Sans GB', sans-serif" font-size="11" font-weight="700" text-anchor="end" dominant-baseline="alphabetic">90.0%</text>
+  <path d="M 116.4 348.9 C 153.7 334.8, 190.2 323.4, 223.2 310.0" fill="none" stroke="#3B9EFF" stroke-width="2.80" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="1.00"/>
+  <path d="M 115.8 348.7 C 153.4 334.4, 189.5 322.1, 223.7 310.4" fill="none" stroke="#3B9EFF" stroke-width="2.38" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.62"/>
+  <path d="M 223.7 309.7 C 261.4 302.3, 295.4 297.7, 330.9 290.7" fill="none" stroke="#3B9EFF" stroke-width="2.80" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="1.00"/>
+  <path d="M 223.6 310.2 C 261.2 303.0, 296.8 296.4, 330.7 291.0" fill="none" stroke="#3B9EFF" stroke-width="2.38" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.62"/>
+  <path d="M 330.5 290.9 C 368.8 261.9, 403.6 235.2, 438.3 207.5" fill="none" stroke="#3B9EFF" stroke-width="2.80" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="1.00"/>
+  <path d="M 330.9 291.1 C 367.6 262.4, 404.1 235.2, 438.1 207.6" fill="none" stroke="#3B9EFF" stroke-width="2.38" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.62"/>
+  <path d="M 438.7 207.4 C 475.7 205.8, 511.3 202.6, 545.9 199.5" fill="none" stroke="#3B9EFF" stroke-width="2.80" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="1.00"/>
+  <path d="M 437.9 207.1 C 476.2 204.7, 510.8 202.1, 546.0 199.7" fill="none" stroke="#3B9EFF" stroke-width="2.38" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.62"/>
+  <path d="M 545.7 199.7 C 584.0 198.8, 618.1 198.3, 653.7 195.9" fill="none" stroke="#3B9EFF" stroke-width="2.80" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="1.00"/>
+  <path d="M 545.7 199.9 C 583.6 198.8, 619.3 196.7, 653.4 195.8" fill="none" stroke="#3B9EFF" stroke-width="2.38" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.62"/>
+  <path d="M 652.8 195.6 C 690.3 192.3, 727.3 187.5, 760.4 185.0" fill="none" stroke="#3B9EFF" stroke-width="2.80" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="1.00"/>
+  <path d="M 653.1 196.3 C 691.2 193.1, 725.3 188.1, 760.5 184.7" fill="none" stroke="#3B9EFF" stroke-width="2.38" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.62"/>
+  <path d="M 761.0 184.3 C 797.5 183.5, 834.3 182.7, 867.7 180.9" fill="none" stroke="#3B9EFF" stroke-width="2.80" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="1.00"/>
+  <path d="M 760.7 184.3 C 797.9 183.5, 834.4 182.6, 868.1 180.6" fill="none" stroke="#3B9EFF" stroke-width="2.38" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.62"/>
+  <circle cx="116.0" cy="348.4" r="4.8" fill="#3B9EFF" stroke="none"/>
+  <ellipse cx="116.5" cy="348.5" rx="4.8" ry="5.0" fill="none" stroke="#3B9EFF" stroke-width="2.00" stroke-opacity="1.00"/>
+  <ellipse cx="115.6" cy="348.8" rx="4.7" ry="4.6" fill="none" stroke="#3B9EFF" stroke-width="1.60" stroke-opacity="0.60"/>
+  <text x="116.0" y="337.4" fill="#3B9EFF" font-family="'Geist', -apple-system, BlinkMacSystemFont, 'Inter', 'PingFang SC', 'Hiragino Sans GB', sans-serif" font-size="11" font-weight="700" text-anchor="middle" dominant-baseline="alphabetic">3.1%</text>
+  <circle cx="223.4" cy="310.1" r="4.8" fill="#3B9EFF" stroke="none"/>
+  <ellipse cx="223.7" cy="310.5" rx="5.4" ry="4.9" fill="none" stroke="#3B9EFF" stroke-width="2.00" stroke-opacity="1.00"/>
+  <ellipse cx="223.5" cy="310.2" rx="4.3" ry="4.7" fill="none" stroke="#3B9EFF" stroke-width="1.60" stroke-opacity="0.60"/>
+  <text x="223.4" y="329.1" fill="#3B9EFF" font-family="'Geist', -apple-system, BlinkMacSystemFont, 'Inter', 'PingFang SC', 'Hiragino Sans GB', sans-serif" font-size="11" font-weight="700" text-anchor="middle" dominant-baseline="alphabetic">18.8%</text>
+  <circle cx="330.9" cy="291.1" r="4.8" fill="#3B9EFF" stroke="none"/>
+  <ellipse cx="330.7" cy="290.7" rx="4.4" ry="4.7" fill="none" stroke="#3B9EFF" stroke-width="2.00" stroke-opacity="1.00"/>
+  <ellipse cx="331.3" cy="291.3" rx="5.1" ry="5.1" fill="none" stroke="#3B9EFF" stroke-width="1.60" stroke-opacity="0.60"/>
+  <text x="330.9" y="310.1" fill="#3B9EFF" font-family="'Geist', -apple-system, BlinkMacSystemFont, 'Inter', 'PingFang SC', 'Hiragino Sans GB', sans-serif" font-size="11" font-weight="700" text-anchor="middle" dominant-baseline="alphabetic">26.6%</text>
+  <circle cx="438.3" cy="207.4" r="4.8" fill="#3B9EFF" stroke="none"/>
+  <ellipse cx="438.0" cy="207.2" rx="5.2" ry="5.0" fill="none" stroke="#3B9EFF" stroke-width="2.00" stroke-opacity="1.00"/>
+  <ellipse cx="438.6" cy="207.5" rx="4.4" ry="4.8" fill="none" stroke="#3B9EFF" stroke-width="1.60" stroke-opacity="0.60"/>
+  <text x="438.3" y="235.8" fill="#3B9EFF" font-family="'Geist', -apple-system, BlinkMacSystemFont, 'Inter', 'PingFang SC', 'Hiragino Sans GB', sans-serif" font-size="11" font-weight="700" text-anchor="middle" dominant-baseline="alphabetic">60.9%</text>
+  <circle cx="545.7" cy="199.6" r="4.8" fill="#3B9EFF" stroke="none"/>
+  <ellipse cx="545.9" cy="199.7" rx="4.2" ry="4.3" fill="none" stroke="#3B9EFF" stroke-width="2.00" stroke-opacity="1.00"/>
+  <ellipse cx="545.4" cy="199.8" rx="4.9" ry="4.5" fill="none" stroke="#3B9EFF" stroke-width="1.60" stroke-opacity="0.60"/>
+  <text x="545.7" y="218.6" fill="#3B9EFF" font-family="'Geist', -apple-system, BlinkMacSystemFont, 'Inter', 'PingFang SC', 'Hiragino Sans GB', sans-serif" font-size="11" font-weight="700" text-anchor="middle" dominant-baseline="alphabetic">64.1%</text>
+  <circle cx="653.1" cy="195.9" r="4.8" fill="#3B9EFF" stroke="none"/>
+  <ellipse cx="653.4" cy="195.5" rx="4.5" ry="4.7" fill="none" stroke="#3B9EFF" stroke-width="2.00" stroke-opacity="1.00"/>
+  <ellipse cx="653.5" cy="196.2" rx="5.1" ry="4.5" fill="none" stroke="#3B9EFF" stroke-width="1.60" stroke-opacity="0.60"/>
+  <text x="653.1" y="214.9" fill="#3B9EFF" font-family="'Geist', -apple-system, BlinkMacSystemFont, 'Inter', 'PingFang SC', 'Hiragino Sans GB', sans-serif" font-size="11" font-weight="700" text-anchor="middle" dominant-baseline="alphabetic">65.6%</text>
+  <circle cx="760.6" cy="184.5" r="4.8" fill="#3B9EFF" stroke="none"/>
+  <ellipse cx="761.0" cy="184.8" rx="5.1" ry="5.3" fill="none" stroke="#3B9EFF" stroke-width="2.00" stroke-opacity="1.00"/>
+  <ellipse cx="760.2" cy="184.2" rx="4.4" ry="5.2" fill="none" stroke="#3B9EFF" stroke-width="1.60" stroke-opacity="0.60"/>
+  <text x="760.6" y="203.5" fill="#3B9EFF" font-family="'Geist', -apple-system, BlinkMacSystemFont, 'Inter', 'PingFang SC', 'Hiragino Sans GB', sans-serif" font-size="11" font-weight="700" text-anchor="middle" dominant-baseline="alphabetic">70.3%</text>
+  <circle cx="868.0" cy="180.6" r="6.0" fill="#3B9EFF" stroke="none"/>
+  <ellipse cx="868.3" cy="180.3" rx="6.4" ry="5.9" fill="none" stroke="#3B9EFF" stroke-width="2.00" stroke-opacity="1.00"/>
+  <ellipse cx="868.4" cy="180.9" rx="5.5" ry="5.5" fill="none" stroke="#3B9EFF" stroke-width="1.60" stroke-opacity="0.60"/>
+  <text x="868.0" y="199.6" fill="#3B9EFF" font-family="'Geist', -apple-system, BlinkMacSystemFont, 'Inter', 'PingFang SC', 'Hiragino Sans GB', sans-serif" font-size="12" font-weight="700" text-anchor="middle" dominant-baseline="alphabetic">71.9%</text>
+  <text x="878.0" y="235.8" fill="#3B9EFF" font-family="'Geist', -apple-system, BlinkMacSystemFont, 'Inter', 'PingFang SC', 'Hiragino Sans GB', sans-serif" font-size="11" font-weight="600" text-anchor="end" dominant-baseline="alphabetic">12 词牌 95.8%</text>
+  <text x="48.0" y="428.0" fill="#8B949E" font-family="'Geist', -apple-system, BlinkMacSystemFont, 'Inter', 'PingFang SC', 'Hiragino Sans GB', sans-serif" font-size="11" font-weight="400" text-anchor="start" dominant-baseline="alphabetic">全部在相同 200 首近体诗 + 64 首宋词上无约束直出评测。宋词精确合谱自 v10（3.1%）跃升 23 倍至 v20-Ultra（71.9%；12 语料一致词牌达 95.8%）。</text>
 </svg>

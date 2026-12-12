@@ -1,6 +1,6 @@
 FROM python:3.11-slim
 
-# Choose checkpoint at build time: v11_sm_grpo (29.4M, 115 MB) or v12_modern_grpo (103.2M, 404 MB)
+# Choose checkpoint at build time: v11_sm_grpo (29.4M, 115 MB, default), v20_apex_frontier (132.5M BF16, 274 MB), or v20_ultra_gspo_r1 (185.1M FP32, 715 MB)
 ARG MODEL=v11_sm_grpo
 ARG MODEL_FILE=v11_sm_grpo.safetensors
 
