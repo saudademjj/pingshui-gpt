@@ -109,8 +109,8 @@ python src/generate.py --prompt "孤舟" --format 5jj --constrained --rerank 5
 # 或直接通过 Hugging Face Hub 单脚本一键推理
 python examples/hf_quickstart.py --model v20_ultra_gspo_r1 --format ci --cipai 水调歌头 --title 明月
 
-# 启动 Web 界面（http://127.0.0.1:8088）
-python src/server.py --host 0.0.0.0 --port 8088
+# 启动 Web 界面（http://127.0.0.1:8088；需要让局域网内其他设备访问时改用 --host 0.0.0.0）
+python src/server.py --host 127.0.0.1 --port 8088
 ```
 
 ### Docker

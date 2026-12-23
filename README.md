@@ -109,8 +109,8 @@ python src/generate.py --prompt "孤舟" --format 5jj --constrained --rerank 5
 # Or pull and run directly from Hugging Face Hub in one command
 python examples/hf_quickstart.py --model v20_ultra_gspo_r1 --format ci --cipai 水调歌头 --title 明月
 
-# Start the web interface at http://127.0.0.1:8088
-python src/server.py --host 0.0.0.0 --port 8088
+# Start the web interface at http://127.0.0.1:8088 (use --host 0.0.0.0 to allow other devices on your network)
+python src/server.py --host 127.0.0.1 --port 8088
 ```
 
 ### Docker
